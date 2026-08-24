@@ -1,6 +1,5 @@
 # Clickstream Lakehouse
 
-![Project architecture placeholder](docs/images/architecture-placeholder.png)
 
 > A local, reproducible e-commerce clickstream lakehouse built with Kafka,
 > Spark Structured Streaming, Delta Lake, Airflow, PostgreSQL, dbt, and
