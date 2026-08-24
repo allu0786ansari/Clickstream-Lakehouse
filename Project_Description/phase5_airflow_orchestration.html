@@ -1,0 +1,573 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.fnav .upd{color:#EF9F27;font-weight:700;margin-left:3px}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Phase</div><div style="font-size:18px;font-weight:500">5 of 8</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">6 (4 updated)</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">New tests</div><div style="font-size:18px;font-weight:500">4</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Deliverable</div><div style="font-size:14px;font-weight:500;line-height:1.4">Airflow DAG: freshness gate + scheduled incremental Silver/Gold runs — no more 4 manual terminals</div></div>
+</div>
+
+<div class="info">The key architectural decision this phase: Silver and Gold stop being <b>forever-running</b> streaming queries and become <b>scheduled incremental batch runs</b>, using Spark's <code style="font-family:var(--font-mono)">trigger(availableNow=True)</code> — each run processes whatever landed in Bronze/Silver since last time, then exits cleanly. Only Phase 3's Kafka ingestion stays truly continuous, because it has to keep up with a live topic. This is a real pattern production lakehouses use to avoid paying for idle Spark clusters between runs — not a simplification for this project's sake.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">Switch Silver + Gold to scheduled batch runs</div></div>
+  <p>Update <code style="font-family:var(--font-mono)">bronze_to_silver.py</code> and <code style="font-family:var(--font-mono)">silver_to_gold.py</code> to accept a trigger mode: <code style="font-family:var(--font-mono)">continuous</code> (Phase 4's behavior, useful for manual dev/demo) or <code style="font-family:var(--font-mono)">available_now</code> (the new default — what Airflow will call).</p>
+  <code class="cmd"># with Phase 3's ingestion still running continuously in another terminal:
+python -m spark_jobs.bronze_to_silver available_now
+python -m spark_jobs.silver_to_gold available_now</code>
+  <div class="info">Both commands should process whatever's new, then exit on their own — no Ctrl-C needed. That "processes then exits cleanly" behavior is exactly what makes a Spark job schedulable by Airflow instead of needing to be a supervised long-lived process.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">Give Airflow the ability to launch Spark containers (Docker-out-of-Docker)</div></div>
+  <p>Airflow itself runs inside a container, but the DAG needs to launch <i>new</i> <code style="font-family:var(--font-mono)">bitnami/spark</code> containers on the same network to run spark-submit. That means mounting the host's Docker socket into the Airflow container and installing the Docker provider.</p>
+  <code class="cmd">docker compose down
+docker compose up -d</code>
+  <div class="warn">The Airflow image's default user usually can't read <code style="font-family:var(--font-mono)">/var/run/docker.sock</code> — you'll likely hit a "permission denied" error the first time a DockerOperator task runs. The quickest local-dev fix is adding <code style="font-family:var(--font-mono)">user: "0:0"</code> to the airflow service in docker-compose.yml (run as root inside the container). Not something you'd do in production, but worth naming as a known trade-off in your README rather than hiding it.</div>
+  <p>Verify the Airflow container can actually reach the Docker daemon:</p>
+  <code class="cmd">docker exec lakehouse-airflow python -c "import docker; print(docker.from_env().ping())"</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">airflow/dags/clickstream_pipeline.py — the DAG</div></div>
+  <p>Three tasks: a freshness gate (pure Python, no Spark — checks the Bronze Delta log's newest commit time) that fails loudly if Phase 3's ingestion job appears to be down, then the two Silver/Gold jobs as <code style="font-family:var(--font-mono)">DockerOperator</code> tasks launching fresh <code style="font-family:var(--font-mono)">bitnami/spark</code> containers on the shared network.</p>
+  <div class="arch-box">check_bronze_freshness  ──▶  run_bronze_to_silver  ──▶  run_silver_to_gold</div>
+  <code class="cmd">docker exec lakehouse-airflow airflow dags list-import-errors</code>
+  <div class="warn">Note the bind-mount source paths in the DAG use a <code style="font-family:var(--font-mono)">HOST_PROJECT_DIR</code> env var, not a path relative to the Airflow container. Because DockerOperator talks to the <i>host's</i> Docker daemon through the socket, any bind mount it requests must be a path that exists on the host — a path that's valid inside the Airflow container (like <code style="font-family:var(--font-mono)">/opt/airflow/dags</code>) means nothing to the host daemon and the new container will mount an empty or nonexistent directory.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 4</div><div class="step-title">Trigger it and watch Gold update on schedule</div></div>
+  <p>With the producer and Phase 3's ingestion running continuously, unpause the DAG and trigger one run manually first.</p>
+  <code class="cmd">docker exec lakehouse-airflow airflow dags unpause clickstream_silver_gold_pipeline
+docker exec lakehouse-airflow airflow dags trigger clickstream_silver_gold_pipeline</code>
+  <p>Open <code style="font-family:var(--font-mono)">http://localhost:8081</code>, find the run, and confirm all three tasks go green in order. Then prove the freshness gate actually does something — not just a task that always passes:</p>
+  <code class="cmd"># stop stream_ingest.py, wait 5+ minutes, then:
+docker exec lakehouse-airflow airflow dags trigger clickstream_silver_gold_pipeline</code>
+  <div class="success">If <code style="font-family:var(--font-mono)">check_bronze_freshness</code> actually fails (not silently passes) once ingestion has been down for 5 minutes, the gate is doing real work, not just decoration. Restart ingestion, confirm the next scheduled run goes green again, and commit — Phase 5 done.</div>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Unit tests pass</td><td>pytest tests/unit/test_clickstream_pipeline_dag.py -v</td><td>4 passed</td></tr>
+<tr><td>DAG parses cleanly</td><td>airflow dags list-import-errors</td><td>Empty list — no import errors</td></tr>
+<tr><td>Airflow can reach the Docker daemon</td><td>docker exec lakehouse-airflow python -c "import docker; docker.from_env().ping()"</td><td>True, no permission error</td></tr>
+<tr><td>Manual trigger succeeds end-to-end</td><td>airflow dags trigger ... then check UI</td><td>All 3 tasks green within a few minutes</td></tr>
+<tr><td>Freshness gate fails when ingestion is down</td><td>stop stream_ingest.py 5+ min, trigger DAG</td><td>check_bronze_freshness task fails, downstream tasks skipped</td></tr>
+<tr><td>Scheduled runs keep Gold moving</td><td>leave DAG unpaused 10 min, check max(window_start) in gold_active_shoppers_5min</td><td>Latest window advances roughly every 2 minutes, unattended</td></tr>
+</table>
+<div class="warn">Don't skip the "freshness gate fails" row — a monitoring check that has never actually been observed to fail is unverified, not working. It's easy to write a check that always passes by accident (e.g. comparing the wrong timestamp) and not notice until it matters.</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"docker-compose.yml",path:"clickstream-lakehouse\\docker-compose.yml",updated:true,code:`# UPDATED in Phase 5 — only the \\\`airflow\\\` service changed.
+# Everything else (zookeeper, kafka, postgres, spark-master, spark-worker)
+# is unchanged from Phase 1; omitted here for brevity — keep them as-is
+# in your actual file and just replace the airflow service block below.
+
+  airflow:
+    image: apache/airflow:2.9.3
+    container_name: lakehouse-airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [lakehouse-net]
+    ports:
+      - "8081:8080"
+    # Runs as root so the container can read the mounted Docker socket.
+    # A real production setup would add a dedicated non-root user to the
+    # host's docker group instead — noted here as a deliberate local-dev
+    # trade-off, not an oversight.
+    user: "0:0"
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # Quick-start only (per Airflow's own docs) — not for production,
+      # fine for a local portfolio project. Installs the Docker provider
+      # on container start.
+      _PIP_ADDITIONAL_REQUIREMENTS: "apache-airflow-providers-docker==3.13.0"
+      # DockerOperator bind-mount sources must be HOST paths, since the
+      # new containers it launches are created by the HOST's Docker
+      # daemon via the mounted socket below — not paths inside this
+      # Airflow container.
+      HOST_PROJECT_DIR: \${PWD}
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: standalone`},
+{name:"spark_jobs/bronze_to_silver.py",path:"clickstream-lakehouse\\spark_jobs\\bronze_to_silver.py",updated:true,code:`"""
+spark_jobs/bronze_to_silver.py
+────────────────────────────────
+UPDATED in Phase 5: run() now accepts a trigger_mode. "available_now"
+(the new default, used by Airflow) processes everything currently sitting
+in Bronze, then exits — that's what makes this schedulable as a periodic
+batch task. "continuous" keeps Phase 4's forever-running behavior, still
+useful for manual dev/demo sessions.
+
+cleanse_and_enrich() and enrich() are UNCHANGED from Phase 4.
+"""
+from __future__ import annotations
+
+import sys
+
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql.functions import to_date, hour, col, when
+
+from spark_jobs.config import CONFIG
+
+
+def read_bronze_stream(spark: SparkSession) -> DataFrame:
+    return (
+        spark.readStream
+        .format("delta")
+        .load(CONFIG.bronze_valid_path)
+        .withWatermark("event_timestamp", CONFIG.watermark_delay)
+    )
+
+
+def enrich(df: DataFrame) -> DataFrame:
+    return (
+        df
+        .withColumn("event_date", to_date(col("event_timestamp")))
+        .withColumn("event_hour", hour(col("event_timestamp")))
+        .withColumn("revenue", when(col("event_type") == "purchase", col("price")).otherwise(0.0))
+    )
+
+
+def cleanse_and_enrich(bronze: DataFrame) -> DataFrame:
+    deduped = bronze.dropDuplicatesWithinWatermark(["event_id"])
+    return enrich(deduped)
+
+
+def run(trigger_mode: str = "available_now") -> None:
+    spark = (
+        SparkSession.builder
+        .appName("clickstream-bronze-to-silver")
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+
+    bronze = read_bronze_stream(spark)
+    silver = cleanse_and_enrich(bronze)
+
+    writer = (
+        silver.writeStream
+        .format("delta")
+        .outputMode("append")
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/silver")
+        .partitionBy("event_date")
+    )
+
+    if trigger_mode == "continuous":
+        query = writer.trigger(processingTime="15 seconds").start(CONFIG.silver_path)
+    else:
+        # Airflow-scheduled default: process everything available, then stop.
+        query = writer.trigger(availableNow=True).start(CONFIG.silver_path)
+
+    query.awaitTermination()
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "available_now"
+    run(trigger_mode=mode)`},
+{name:"spark_jobs/silver_to_gold.py",path:"clickstream-lakehouse\\spark_jobs\\silver_to_gold.py",updated:true,code:`"""
+spark_jobs/silver_to_gold.py
+────────────────────────────
+UPDATED in Phase 5: same trigger_mode treatment as bronze_to_silver.py.
+build_conversion_rate / build_active_shoppers / build_cart_abandonment /
+upsert_to_delta are all UNCHANGED from Phase 4.
+"""
+from __future__ import annotations
+
+import sys
+
+from delta.tables import DeltaTable
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql.functions import window, count, when, col, approx_count_distinct, round as spark_round
+
+from spark_jobs.config import CONFIG
+
+
+def read_silver_stream(spark: SparkSession) -> DataFrame:
+    return (
+        spark.readStream
+        .format("delta")
+        .load(CONFIG.silver_path)
+        .withWatermark("event_timestamp", CONFIG.watermark_delay)
+    )
+
+
+def build_conversion_rate(silver: DataFrame) -> DataFrame:
+    return (
+        silver.groupBy(window(col("event_timestamp"), "1 hour"))
+        .agg(
+            count(when(col("event_type") == "view_item", True)).alias("view_count"),
+            count(when(col("event_type") == "purchase", True)).alias("purchase_count"),
+        )
+        .withColumn(
+            "conversion_rate_pct",
+            spark_round(
+                when(col("view_count") > 0, col("purchase_count") / col("view_count") * 100).otherwise(0.0), 2
+            ),
+        )
+        .select(col("window.start").alias("window_start"), col("window.end").alias("window_end"),
+                "view_count", "purchase_count", "conversion_rate_pct")
+    )
+
+
+def build_active_shoppers(silver: DataFrame) -> DataFrame:
+    return (
+        silver.groupBy(window(col("event_timestamp"), "5 minutes"))
+        .agg(approx_count_distinct("user_id").alias("active_shoppers"))
+        .select(col("window.start").alias("window_start"), col("window.end").alias("window_end"), "active_shoppers")
+    )
+
+
+def build_cart_abandonment(silver: DataFrame) -> DataFrame:
+    return (
+        silver.groupBy(window(col("event_timestamp"), "1 hour"))
+        .agg(
+            count(when(col("event_type") == "add_to_cart", True)).alias("add_to_cart_count"),
+            count(when(col("event_type") == "purchase", True)).alias("purchase_count"),
+        )
+        .withColumn(
+            "abandonment_rate_pct",
+            spark_round(
+                when(
+                    col("add_to_cart_count") > 0,
+                    (col("add_to_cart_count") - col("purchase_count")) / col("add_to_cart_count") * 100,
+                ).otherwise(0.0), 2,
+            ),
+        )
+        .select(col("window.start").alias("window_start"), col("window.end").alias("window_end"),
+                "add_to_cart_count", "purchase_count", "abandonment_rate_pct")
+    )
+
+
+def upsert_to_delta(batch_df: DataFrame, batch_id: int, table_path: str, merge_keys: list[str]) -> None:
+    spark = batch_df.sparkSession
+    if not DeltaTable.isDeltaTable(spark, table_path):
+        batch_df.write.format("delta").mode("overwrite").save(table_path)
+        return
+    target = DeltaTable.forPath(spark, table_path)
+    condition = " AND ".join(f"target.{k} = source.{k}" for k in merge_keys)
+    (
+        target.alias("target")
+        .merge(batch_df.alias("source"), condition)
+        .whenMatchedUpdateAll()
+        .whenNotMatchedInsertAll()
+        .execute()
+    )
+
+
+def _start(silver, build_fn, table_path, keys, name, trigger_mode):
+    writer = (
+        build_fn(silver).writeStream
+        .outputMode("update")
+        .foreachBatch(lambda df, bid: upsert_to_delta(df, bid, table_path, keys))
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/{name}")
+    )
+    if trigger_mode == "continuous":
+        return writer.trigger(processingTime="30 seconds").start()
+    return writer.trigger(availableNow=True).start()
+
+
+def run(trigger_mode: str = "available_now") -> None:
+    spark = (
+        SparkSession.builder
+        .appName("clickstream-silver-to-gold")
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+    silver = read_silver_stream(spark)
+
+    queries = [
+        _start(silver, build_conversion_rate, CONFIG.gold_conversion_path,
+               ["window_start", "window_end"], "gold_conversion", trigger_mode),
+        _start(silver, build_active_shoppers, CONFIG.gold_active_shoppers_path,
+               ["window_start", "window_end"], "gold_active_shoppers", trigger_mode),
+        _start(silver, build_cart_abandonment, CONFIG.gold_cart_abandonment_path,
+               ["window_start", "window_end"], "gold_cart_abandonment", trigger_mode),
+    ]
+    for q in queries:
+        q.awaitTermination()
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "available_now"
+    run(trigger_mode=mode)`},
+{name:"airflow/dags/clickstream_pipeline.py",path:"clickstream-lakehouse\\airflow\\dags\\clickstream_pipeline.py",code:`"""
+airflow/dags/clickstream_pipeline.py
+──────────────────────────────────────
+Orchestrates Silver and Gold as scheduled, incremental batch runs
+(trigger(availableNow=True), set up in Phase 5's spark_jobs updates)
+instead of long-lived streaming queries. Only Phase 3's Kafka ingestion
+stays truly continuous — it has to keep up with a live topic.
+
+A freshness gate runs first: if Bronze hasn't received a new Delta
+commit recently, ingestion itself is probably down, so the DAG fails
+loudly instead of quietly reprocessing nothing.
+
+NOTE: this repo's top-level "airflow/" folder is why the freshness-check
+functions live directly in this file rather than a separate importable
+module — \`import airflow.dags.something\` would collide with the
+installed apache-airflow package itself, which is also named "airflow".
+Tests load this file directly by path with importlib instead.
+"""
+from __future__ import annotations
+
+import glob
+import os
+import time
+from datetime import datetime, timedelta
+
+from airflow import DAG
+from airflow.operators.python import PythonOperator
+from airflow.providers.docker.operators.docker import DockerOperator
+from docker.types import Mount
+
+LAKEHOUSE_NETWORK = "clickstream-lakehouse_lakehouse-net"
+BRONZE_VALID_PATH = "/opt/lakehouse-data/bronze/valid"
+MAX_STALENESS_SECONDS = 300  # 5 min — generous for a 20 events/sec local producer
+DELTA_PACKAGE = "io.delta:delta-spark_2.12:3.2.0"
+
+
+# ── freshness gate — pure, Spark-free, unit tested directly ──
+
+def latest_commit_age_seconds(delta_table_path: str, now: float | None = None) -> float:
+    log_dir = os.path.join(delta_table_path, "_delta_log")
+    commit_files = glob.glob(os.path.join(log_dir, "*.json"))
+    if not commit_files:
+        raise FileNotFoundError(f"No Delta commits found under {log_dir} — has stream_ingest.py ever run?")
+    latest_mtime = max(os.path.getmtime(f) for f in commit_files)
+    return (now if now is not None else time.time()) - latest_mtime
+
+
+def assert_bronze_is_fresh(delta_table_path: str, max_staleness_seconds: int, now: float | None = None) -> None:
+    age = latest_commit_age_seconds(delta_table_path, now=now)
+    if age > max_staleness_seconds:
+        raise RuntimeError(
+            f"Bronze table at {delta_table_path} hasn't received a new commit in {age:.0f}s "
+            f"(threshold {max_staleness_seconds}s) — check whether stream_ingest.py is still running."
+        )
+
+
+def check_bronze_freshness(**_context) -> None:
+    assert_bronze_is_fresh(BRONZE_VALID_PATH, MAX_STALENESS_SECONDS)
+
+
+# ── DockerOperator mounts — HOST paths, since the new containers are
+# created by the host's Docker daemon via the mounted socket, not by
+# this Airflow container directly ──
+
+HOST_PROJECT_DIR = os.environ["HOST_PROJECT_DIR"]
+SPARK_JOBS_MOUNT = Mount(source=f"{HOST_PROJECT_DIR}/spark_jobs", target="/opt/spark-jobs", type="bind")
+DATA_MOUNT = Mount(source=f"{HOST_PROJECT_DIR}/data", target="/opt/lakehouse-data", type="bind")
+
+
+def _spark_submit_command(script: str) -> str:
+    return (
+        f"spark-submit --master spark://spark-master:7077 "
+        f"--packages {DELTA_PACKAGE} /opt/spark-jobs/{script} available_now"
+    )
+
+
+default_args = {
+    "owner": "clickstream-lakehouse",
+    "retries": 2,
+    "retry_delay": timedelta(seconds=30),
+    "execution_timeout": timedelta(minutes=5),
+}
+
+with DAG(
+    dag_id="clickstream_silver_gold_pipeline",
+    description="Incrementally runs Bronze->Silver->Gold after confirming Kafka ingestion is alive",
+    schedule=timedelta(minutes=2),
+    start_date=datetime(2026, 1, 1),
+    catchup=False,
+    default_args=default_args,
+    max_active_runs=1,  # never let two runs process the same incremental window concurrently
+    tags=["clickstream-lakehouse"],
+) as dag:
+
+    freshness_gate = PythonOperator(
+        task_id="check_bronze_freshness",
+        python_callable=check_bronze_freshness,
+    )
+
+    run_bronze_to_silver = DockerOperator(
+        task_id="run_bronze_to_silver",
+        image="bitnami/spark:3.5",
+        command=_spark_submit_command("bronze_to_silver.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    run_silver_to_gold = DockerOperator(
+        task_id="run_silver_to_gold",
+        image="bitnami/spark:3.5",
+        command=_spark_submit_command("silver_to_gold.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    freshness_gate >> run_bronze_to_silver >> run_silver_to_gold`},
+{name:"requirements.txt",path:"clickstream-lakehouse\\requirements.txt",updated:true,code:`kafka-python==2.0.2
+faker==25.8.0
+pyspark==3.5.1
+delta-spark==3.2.0
+psycopg2-binary==2.9.9
+dbt-postgres==1.8.0
+python-dotenv==1.0.1
+pytest==8.3.2
+
+# Phase 5 additions — needed locally so tests/unit/test_clickstream_pipeline_dag.py
+# can import the DAG file outside the Airflow container.
+apache-airflow==2.9.3
+apache-airflow-providers-docker==3.13.0
+docker==7.1.0`},
+{name:"tests/unit/test_clickstream_pipeline_dag.py",path:"clickstream-lakehouse\\tests\\unit\\test_clickstream_pipeline_dag.py",code:`"""
+tests/unit/test_clickstream_pipeline_dag.py
+────────────────────────────────────────────
+Phase 5 test suite. Loads the DAG file directly by path with importlib
+rather than \`import airflow.dags.clickstream_pipeline\` — a plain package
+import collides with the installed apache-airflow library itself (our
+repo has a top-level airflow/ folder with the same name). This is the
+standard way to unit-test logic living inside a DAG file without
+triggering that collision.
+
+Requires HOST_PROJECT_DIR to be set (the DAG module reads it at import
+time) — any value works for these tests since they only exercise the
+freshness-check functions, not the DockerOperator tasks themselves.
+"""
+from __future__ import annotations
+
+import importlib.util
+import os
+import time
+
+import pytest
+
+os.environ.setdefault("HOST_PROJECT_DIR", "/tmp/not-used-by-these-tests")
+
+DAG_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "airflow", "dags", "clickstream_pipeline.py")
+
+
+def _load_dag_module():
+    spec = importlib.util.spec_from_file_location("clickstream_pipeline_dag", DAG_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _make_delta_log(tmp_path, mtime_offset_seconds):
+    log_dir = tmp_path / "_delta_log"
+    log_dir.mkdir()
+    commit_file = log_dir / "00000000000000000000.json"
+    commit_file.write_text("{}")
+    ts = time.time() - mtime_offset_seconds
+    os.utime(commit_file, (ts, ts))
+    return str(tmp_path)
+
+
+def test_latest_commit_age_reports_seconds_since_mtime(tmp_path):
+    mod = _load_dag_module()
+    table_path = _make_delta_log(tmp_path, mtime_offset_seconds=120)
+    age = mod.latest_commit_age_seconds(table_path)
+    assert 115 <= age <= 130
+
+
+def test_missing_delta_log_raises(tmp_path):
+    mod = _load_dag_module()
+    with pytest.raises(FileNotFoundError):
+        mod.latest_commit_age_seconds(str(tmp_path))
+
+
+def test_assert_bronze_is_fresh_passes_when_recent(tmp_path):
+    mod = _load_dag_module()
+    table_path = _make_delta_log(tmp_path, mtime_offset_seconds=30)
+    mod.assert_bronze_is_fresh(table_path, max_staleness_seconds=300)  # should not raise
+
+
+def test_assert_bronze_is_fresh_fails_when_stale(tmp_path):
+    mod = _load_dag_module()
+    table_path = _make_delta_log(tmp_path, mtime_offset_seconds=600)
+    with pytest.raises(RuntimeError):
+        mod.assert_bronze_is_fresh(table_path, max_staleness_seconds=300)`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}${f.updated?' <span class=\"upd\">●</span>':''}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}${f.updated?' <span class=\"upd\">● updated from earlier phase</span>':''}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>

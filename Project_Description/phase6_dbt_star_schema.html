@@ -1,0 +1,684 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.fnav .upd{color:#EF9F27;font-weight:700;margin-left:3px}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Phase</div><div style="font-size:18px;font-weight:500">6 of 8</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">16 (3 updated)</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">New tests</div><div style="font-size:18px;font-weight:500">4 py + 6 dbt</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Deliverable</div><div style="font-size:14px;font-weight:500;line-height:1.4">Star schema in Postgres: fact_user_sessions + 3 dims, built with dbt, synced from Silver</div></div>
+</div>
+
+<div class="info">dbt transforms data that's already in a warehouse — it doesn't load it there. So Phase 6 has a step the proposal's diagram doesn't spell out: something has to move Silver's Delta rows into Postgres first. That's <code style="font-family:var(--font-mono)">sync_silver_to_postgres.py</code> — and because it uses <code style="font-family:var(--font-mono)">foreachBatch</code> + a manual <code style="font-family:var(--font-mono)">ON CONFLICT DO NOTHING</code> upsert instead of Spark's native JDBC writer, re-running it (checkpoint reset, DAG retry, whatever) never duplicates a row in Postgres.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">Custom Spark image (psycopg2) + Postgres schema</div></div>
+  <p>The stock <code style="font-family:var(--font-mono)">bitnami/spark</code> image has no Postgres driver library, so the sync job would crash on import. <code style="font-family:var(--font-mono)">Dockerfile.spark</code> bakes in <code style="font-family:var(--font-mono)">psycopg2-binary</code>; the Postgres init script creates <code style="font-family:var(--font-mono)">raw_events</code> with <code style="font-family:var(--font-mono)">event_id</code> as a primary key, which is what makes the upsert's <code style="font-family:var(--font-mono)">ON CONFLICT</code> clause possible at all.</p>
+  <code class="cmd">docker compose build spark-master spark-worker
+docker compose down -v
+docker compose up -d</code>
+  <div class="warn">Postgres only runs files in <code style="font-family:var(--font-mono)">docker-entrypoint-initdb.d</code> the <i>first</i> time it initializes an empty data directory — that's why <code style="font-family:var(--font-mono)">down -v</code> (dropping the volume) is required here, not just <code style="font-family:var(--font-mono)">down</code>. If you forget the <code style="font-family:var(--font-mono)">-v</code> and the table doesn't appear, this is almost always why.</div>
+  <code class="cmd">docker exec lakehouse-postgres psql -U lakehouse -d warehouse -c "\d raw_events"</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">spark_jobs/sync_silver_to_postgres.py</div></div>
+  <p>Runs the same way as Phase 5's Silver/Gold jobs — <code style="font-family:var(--font-mono)">available_now</code> by default, so it's schedulable. Each micro-batch is written partition-by-partition with a real Postgres upsert, not a blind append.</p>
+  <code class="cmd">pytest tests/unit/test_sync_silver_to_postgres.py -v
+docker exec -it lakehouse-spark-master spark-submit \
+  --master spark://spark-master:7077 \
+  --packages io.delta:delta-spark_2.12:3.2.0 \
+  /opt/spark-jobs/sync_silver_to_postgres.py</code>
+  <code class="cmd">docker exec lakehouse-postgres psql -U lakehouse -d warehouse -c "SELECT count(*) FROM raw_events;"
+# run the sync job again with no new Silver data, then re-check the count —
+# it should be unchanged, proving the upsert is truly idempotent</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">dbt: staging → 3 dimensions → fact_user_sessions</div></div>
+  <p><code style="font-family:var(--font-mono)">stg_events</code> is a thin pass-through view over <code style="font-family:var(--font-mono)">raw_events</code>; every mart model reads from it, never straight from the source, so a source-column rename is a one-file fix. <code style="font-family:var(--font-mono)">fact_user_sessions</code> is grain-per-session (not per-event) — aggregated from stg_events, which is the standard star-schema move for clickstream data.</p>
+  <code class="cmd">cd dbt
+export DBT_PROFILES_DIR=.
+dbt run
+dbt test</code>
+  <div class="info"><code style="font-family:var(--font-mono)">dim_products</code>' <code style="font-family:var(--font-mono)">avg_observed_price</code> is worth being upfront about in your README: Phase 2's producer assigns a random price per <i>event</i>, not a fixed price per product, so this column is an observed average, not a canonical list price. A real product catalog would fix this — noted as a deliberate scope decision, not a bug you missed.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 4</div><div class="step-title">Wire the sync into Airflow + final end-to-end check</div></div>
+  <p>Add a third task to Phase 5's DAG so the Postgres sync runs on the same 2-minute schedule, right after Gold updates — dbt itself stays a manual/Day-3 step for now; scheduling <code style="font-family:var(--font-mono)">dbt run</code> too is a natural next extension, noted in Phase 8.</p>
+  <div class="arch-box">check_bronze_freshness → run_bronze_to_silver → run_silver_to_gold → sync_silver_to_postgres</div>
+  <code class="cmd">docker exec lakehouse-airflow airflow dags list-import-errors
+docker exec lakehouse-airflow airflow dags trigger clickstream_silver_gold_pipeline</code>
+  <div class="success">If all 4 tasks go green, <code style="font-family:var(--font-mono)">raw_events</code> keeps growing on its own every 2 minutes, and <code style="font-family:var(--font-mono)">dbt run</code> against that data produces a <code style="font-family:var(--font-mono)">fact_user_sessions</code> row count matching the distinct <code style="font-family:var(--font-mono)">session_id</code> count in the raw table, Phase 6 is done. Commit — Phase 7 (BI dashboard) is optional and the first thing to cut if you're short on time; Phase 8 (docs/polish) is not.</div>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Unit tests pass</td><td>pytest tests/unit/test_sync_silver_to_postgres.py -v</td><td>4 passed</td></tr>
+<tr><td>raw_events table exists</td><td>psql -c "\d raw_events"</td><td>Table description prints, event_id shown as PRIMARY KEY</td></tr>
+<tr><td>Sync job populates Postgres</td><td>SELECT count(*) FROM raw_events;</td><td>Count > 0 and grows as new Silver data lands</td></tr>
+<tr><td>Sync is idempotent</td><td>re-run sync job with no new data, recheck count</td><td>Count unchanged — no duplicate rows</td></tr>
+<tr><td>dbt builds all models</td><td>dbt run</td><td>stg_events, dim_users, dim_products, dim_time, fact_user_sessions all "OK created"</td></tr>
+<tr><td>dbt tests pass</td><td>dbt test</td><td>6/6 tests pass (uniqueness, not-null, relationships)</td></tr>
+<tr><td>Fact grain is correct</td><td>compare fact_user_sessions row count vs. COUNT(DISTINCT session_id) FROM raw_events</td><td>Equal — one fact row per session, no fan-out</td></tr>
+<tr><td>4th DAG task runs on schedule</td><td>check Airflow UI after 10 min unpaused</td><td>sync_silver_to_postgres green on every scheduled run</td></tr>
+</table>
+<div class="warn">The "fact grain is correct" check catches the most common star-schema bug: an accidental join or group-by mistake that silently fans a session out into multiple fact rows. It's invisible in a quick <code style="font-family:var(--font-mono)">SELECT * LIMIT 10</code> and only shows up once you compare counts.</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"Dockerfile.spark",path:"clickstream-lakehouse\\Dockerfile.spark",code:`FROM bitnami/spark:3.5
+
+# psycopg2 isn't in the base image — needed by
+# spark_jobs/sync_silver_to_postgres.py to upsert into Postgres.
+USER root
+RUN pip install --no-cache-dir psycopg2-binary==2.9.9
+USER 1001`},
+{name:"docker-compose.yml",path:"clickstream-lakehouse\\docker-compose.yml",updated:true,code:`# UPDATED in Phase 6 — three sections changed from earlier phases:
+# postgres (added init script mount), spark-master/spark-worker (now
+# build from Dockerfile.spark instead of using bitnami/spark directly,
+# and get .env passed through so the sync job can read POSTGRES_* vars).
+# zookeeper, kafka, and airflow are unchanged — keep them as-is in your
+# actual file.
+
+  postgres:
+    image: postgres:16
+    container_name: lakehouse-postgres
+    networks: [lakehouse-net]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: \${POSTGRES_USER}
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD}
+      POSTGRES_DB: \${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Only runs on first init of an EMPTY data dir — "docker compose
+      # down -v" is required to re-trigger it after the first run.
+      - ./sql/init_raw_events.sql:/docker-entrypoint-initdb.d/init_raw_events.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  spark-master:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    image: clickstream-lakehouse/spark:3.5
+    container_name: lakehouse-spark-master
+    networks: [lakehouse-net]
+    env_file: .env
+    environment:
+      SPARK_MODE: master
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - ./spark_jobs:/opt/spark-jobs
+      - ./data:/opt/lakehouse-data
+      - spark-data:/bitnami
+
+  spark-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    image: clickstream-lakehouse/spark:3.5
+    container_name: lakehouse-spark-worker
+    depends_on: [spark-master]
+    networks: [lakehouse-net]
+    env_file: .env
+    environment:
+      SPARK_MODE: worker
+      SPARK_MASTER_URL: spark://spark-master:7077
+      SPARK_WORKER_MEMORY: \${SPARK_WORKER_MEMORY}
+      SPARK_WORKER_CORES: \${SPARK_WORKER_CORES}
+    volumes:
+      - ./spark_jobs:/opt/spark-jobs
+      - ./data:/opt/lakehouse-data`},
+{name:"sql/init_raw_events.sql",path:"clickstream-lakehouse\\sql\\init_raw_events.sql",code:`-- Runs once, automatically, on first Postgres init (empty data volume only).
+-- event_id as PRIMARY KEY is what makes sync_silver_to_postgres.py's
+-- "ON CONFLICT (event_id) DO NOTHING" upsert possible.
+
+CREATE TABLE IF NOT EXISTS raw_events (
+    event_id         TEXT PRIMARY KEY,
+    event_type       TEXT NOT NULL,
+    user_id          TEXT NOT NULL,
+    session_id       TEXT NOT NULL,
+    product_id       TEXT NOT NULL,
+    category         TEXT NOT NULL,
+    price            NUMERIC(10, 2) NOT NULL,
+    event_timestamp  TIMESTAMP NOT NULL,
+    is_late          BOOLEAN,
+    event_date       DATE NOT NULL,
+    event_hour       INTEGER NOT NULL,
+    revenue          NUMERIC(10, 2) NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_raw_events_session_id ON raw_events (session_id);
+CREATE INDEX IF NOT EXISTS idx_raw_events_user_id ON raw_events (user_id);
+CREATE INDEX IF NOT EXISTS idx_raw_events_event_date ON raw_events (event_date);`},
+{name:"spark_jobs/config.py",path:"clickstream-lakehouse\\spark_jobs\\config.py",updated:true,code:`"""
+spark_jobs/config.py
+──────────────────────
+UPDATED in Phase 6: added Postgres connection settings for
+sync_silver_to_postgres.py. Everything else unchanged from Phase 4.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+
+def _int(name: str, default: int) -> int:
+    return int(os.environ.get(name, default))
+
+
+@dataclass(frozen=True)
+class StreamConfig:
+    kafka_bootstrap_servers: str = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "kafka:29092")
+    kafka_topic: str = os.environ.get("KAFKA_TOPIC", "ecommerce.clickstream")
+    watermark_delay: str = os.environ.get("WATERMARK_DELAY", "10 minutes")
+    shuffle_partitions: int = _int("SPARK_SHUFFLE_PARTITIONS", 4)
+    checkpoint_dir: str = os.environ.get("CHECKPOINT_DIR", "/opt/lakehouse-data/_checkpoints")
+
+    bronze_valid_path: str = os.environ.get("BRONZE_VALID_PATH", "/opt/lakehouse-data/bronze/valid")
+    bronze_quarantine_path: str = os.environ.get("BRONZE_QUARANTINE_PATH", "/opt/lakehouse-data/bronze/quarantine")
+    silver_path: str = os.environ.get("SILVER_PATH", "/opt/lakehouse-data/silver/events")
+    gold_conversion_path: str = os.environ.get("GOLD_CONVERSION_PATH", "/opt/lakehouse-data/gold/conversion_rate_hourly")
+    gold_active_shoppers_path: str = os.environ.get("GOLD_ACTIVE_SHOPPERS_PATH", "/opt/lakehouse-data/gold/active_shoppers_5min")
+    gold_cart_abandonment_path: str = os.environ.get("GOLD_CART_ABANDONMENT_PATH", "/opt/lakehouse-data/gold/cart_abandonment_hourly")
+
+    # Postgres — target for the Phase 6 sync job and dbt's source
+    postgres_host: str = os.environ.get("POSTGRES_HOST", "postgres")
+    postgres_port: int = _int("POSTGRES_PORT", 5432)
+    postgres_db: str = os.environ.get("POSTGRES_DB", "warehouse")
+    postgres_user: str = os.environ.get("POSTGRES_USER", "lakehouse")
+    postgres_password: str = os.environ.get("POSTGRES_PASSWORD", "lakehouse")
+
+
+CONFIG = StreamConfig()`},
+{name:"spark_jobs/sync_silver_to_postgres.py",path:"clickstream-lakehouse\\spark_jobs\\sync_silver_to_postgres.py",code:`"""
+spark_jobs/sync_silver_to_postgres.py
+────────────────────────────────────────
+Phase 6a: incrementally syncs the Silver Delta table into Postgres
+(raw_events), which dbt reads as its source. Uses foreachBatch +
+psycopg2 upserts (ON CONFLICT DO NOTHING on event_id) instead of
+Spark's native JDBC writer, because the native writer only supports
+append/overwrite — no upsert — which would duplicate rows on any
+checkpoint reset or reprocessing.
+"""
+from __future__ import annotations
+
+import sys
+
+import psycopg2
+from psycopg2.extras import execute_values
+from pyspark.sql import DataFrame, SparkSession
+
+from spark_jobs.config import CONFIG
+
+COLUMNS = [
+    "event_id", "event_type", "user_id", "session_id", "product_id", "category",
+    "price", "event_timestamp", "is_late", "event_date", "event_hour", "revenue",
+]
+
+INSERT_SQL = """
+    INSERT INTO raw_events (
+        event_id, event_type, user_id, session_id, product_id, category,
+        price, event_timestamp, is_late, event_date, event_hour, revenue
+    )
+    VALUES %s
+    ON CONFLICT (event_id) DO NOTHING
+"""
+
+
+def _write_partition(rows) -> None:
+    rows = list(rows)
+    if not rows:
+        return
+    conn = psycopg2.connect(
+        host=CONFIG.postgres_host, port=CONFIG.postgres_port,
+        dbname=CONFIG.postgres_db, user=CONFIG.postgres_user, password=CONFIG.postgres_password,
+    )
+    try:
+        values = [tuple(getattr(r, c) for c in COLUMNS) for r in rows]
+        with conn.cursor() as cur:
+            execute_values(cur, INSERT_SQL, values, page_size=500)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def upsert_batch(batch_df: DataFrame, batch_id: int) -> None:
+    batch_df.select(*COLUMNS).foreachPartition(_write_partition)
+
+
+def read_silver_stream(spark: SparkSession) -> DataFrame:
+    return spark.readStream.format("delta").load(CONFIG.silver_path)
+
+
+def run(trigger_mode: str = "available_now") -> None:
+    spark = (
+        SparkSession.builder
+        .appName("clickstream-sync-silver-to-postgres")
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+
+    silver = read_silver_stream(spark)
+    writer = (
+        silver.writeStream
+        .foreachBatch(upsert_batch)
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/postgres_sync")
+    )
+    query = (
+        writer.trigger(processingTime="15 seconds").start()
+        if trigger_mode == "continuous"
+        else writer.trigger(availableNow=True).start()
+    )
+    query.awaitTermination()
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "available_now"
+    run(trigger_mode=mode)`},
+{name:"airflow/dags/clickstream_pipeline.py",path:"clickstream-lakehouse\\airflow\\dags\\clickstream_pipeline.py",updated:true,code:`"""
+airflow/dags/clickstream_pipeline.py
+──────────────────────────────────────
+UPDATED in Phase 6: added a 4th task syncing Silver into Postgres, and
+switched all Spark tasks to the custom image built in Phase 6
+(clickstream-lakehouse/spark:3.5, which has psycopg2 baked in via
+Dockerfile.spark) instead of plain bitnami/spark:3.5.
+
+Freshness-gate functions and the airflow/ package-name collision note
+are UNCHANGED from Phase 5.
+"""
+from __future__ import annotations
+
+import glob
+import os
+import time
+from datetime import datetime, timedelta
+
+from airflow import DAG
+from airflow.operators.python import PythonOperator
+from airflow.providers.docker.operators.docker import DockerOperator
+from docker.types import Mount
+
+LAKEHOUSE_NETWORK = "clickstream-lakehouse_lakehouse-net"
+BRONZE_VALID_PATH = "/opt/lakehouse-data/bronze/valid"
+MAX_STALENESS_SECONDS = 300
+DELTA_PACKAGE = "io.delta:delta-spark_2.12:3.2.0"
+SPARK_IMAGE = "clickstream-lakehouse/spark:3.5"  # CHANGED — built in Phase 6, has psycopg2
+
+
+def latest_commit_age_seconds(delta_table_path: str, now: float | None = None) -> float:
+    log_dir = os.path.join(delta_table_path, "_delta_log")
+    commit_files = glob.glob(os.path.join(log_dir, "*.json"))
+    if not commit_files:
+        raise FileNotFoundError(f"No Delta commits found under {log_dir} — has stream_ingest.py ever run?")
+    latest_mtime = max(os.path.getmtime(f) for f in commit_files)
+    return (now if now is not None else time.time()) - latest_mtime
+
+
+def assert_bronze_is_fresh(delta_table_path: str, max_staleness_seconds: int, now: float | None = None) -> None:
+    age = latest_commit_age_seconds(delta_table_path, now=now)
+    if age > max_staleness_seconds:
+        raise RuntimeError(
+            f"Bronze table at {delta_table_path} hasn't received a new commit in {age:.0f}s "
+            f"(threshold {max_staleness_seconds}s) — check whether stream_ingest.py is still running."
+        )
+
+
+def check_bronze_freshness(**_context) -> None:
+    assert_bronze_is_fresh(BRONZE_VALID_PATH, MAX_STALENESS_SECONDS)
+
+
+HOST_PROJECT_DIR = os.environ["HOST_PROJECT_DIR"]
+SPARK_JOBS_MOUNT = Mount(source=f"{HOST_PROJECT_DIR}/spark_jobs", target="/opt/spark-jobs", type="bind")
+DATA_MOUNT = Mount(source=f"{HOST_PROJECT_DIR}/data", target="/opt/lakehouse-data", type="bind")
+
+
+def _spark_submit_command(script: str) -> str:
+    return (
+        f"spark-submit --master spark://spark-master:7077 "
+        f"--packages {DELTA_PACKAGE} /opt/spark-jobs/{script} available_now"
+    )
+
+
+default_args = {
+    "owner": "clickstream-lakehouse",
+    "retries": 2,
+    "retry_delay": timedelta(seconds=30),
+    "execution_timeout": timedelta(minutes=5),
+}
+
+with DAG(
+    dag_id="clickstream_silver_gold_pipeline",
+    description="Incrementally runs Bronze->Silver->Gold->Postgres after confirming Kafka ingestion is alive",
+    schedule=timedelta(minutes=2),
+    start_date=datetime(2026, 1, 1),
+    catchup=False,
+    default_args=default_args,
+    max_active_runs=1,
+    tags=["clickstream-lakehouse"],
+) as dag:
+
+    freshness_gate = PythonOperator(
+        task_id="check_bronze_freshness",
+        python_callable=check_bronze_freshness,
+    )
+
+    run_bronze_to_silver = DockerOperator(
+        task_id="run_bronze_to_silver",
+        image=SPARK_IMAGE,
+        command=_spark_submit_command("bronze_to_silver.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    run_silver_to_gold = DockerOperator(
+        task_id="run_silver_to_gold",
+        image=SPARK_IMAGE,
+        command=_spark_submit_command("silver_to_gold.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    # NEW in Phase 6 — 4th task, same pattern, now needs psycopg2 (SPARK_IMAGE covers this)
+    sync_silver_to_postgres = DockerOperator(
+        task_id="sync_silver_to_postgres",
+        image=SPARK_IMAGE,
+        command=_spark_submit_command("sync_silver_to_postgres.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+        env_file=None,
+    )
+
+    freshness_gate >> run_bronze_to_silver >> run_silver_to_gold >> sync_silver_to_postgres`},
+{name:"dbt/dbt_project.yml",path:"clickstream-lakehouse\\dbt\\dbt_project.yml",code:`name: clickstream_lakehouse
+version: "1.0.0"
+config-version: 2
+
+profile: clickstream_lakehouse
+
+model-paths: ["models"]
+
+models:
+  clickstream_lakehouse:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table`},
+{name:"dbt/profiles.yml",path:"clickstream-lakehouse\\dbt\\profiles.yml",code:`# Kept inside the project (not ~/.dbt/) for reproducibility — run dbt
+# with DBT_PROFILES_DIR=. from this directory so it's picked up.
+clickstream_lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | as_number }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: public
+      threads: 4`},
+{name:"dbt/models/staging/sources.yml",path:"clickstream-lakehouse\\dbt\\models\\staging\\sources.yml",code:`version: 2
+
+sources:
+  - name: raw
+    schema: public
+    tables:
+      - name: raw_events
+        description: >
+          Silver-layer clickstream events, synced from Delta Lake by
+          spark_jobs/sync_silver_to_postgres.py (Phase 6).
+        columns:
+          - name: event_id
+            tests: [unique, not_null]`},
+{name:"dbt/models/staging/stg_events.sql",path:"clickstream-lakehouse\\dbt\\models\\staging\\stg_events.sql",code:`-- Thin pass-through over the source. Every mart model reads from this,
+-- never straight from raw_events, so a source-column rename is a
+-- one-file fix instead of a hunt through every downstream model.
+
+with source as (
+    select * from {{ source('raw', 'raw_events') }}
+)
+
+select
+    event_id,
+    event_type,
+    user_id,
+    session_id,
+    product_id,
+    category,
+    price,
+    event_timestamp,
+    is_late,
+    event_date,
+    event_hour,
+    revenue
+from source`},
+{name:"dbt/models/marts/dim_users.sql",path:"clickstream-lakehouse\\dbt\\models\\marts\\dim_users.sql",code:`with events as (
+    select * from {{ ref('stg_events') }}
+)
+
+select
+    user_id,
+    min(event_timestamp) as first_seen_at,
+    count(distinct session_id) as total_sessions,
+    sum(revenue) as lifetime_revenue,
+    count(*) filter (where event_type = 'purchase') as total_purchases
+from events
+group by user_id`},
+{name:"dbt/models/marts/dim_products.sql",path:"clickstream-lakehouse\\dbt\\models\\marts\\dim_products.sql",code:`-- NOTE: price is generated per-event by the Phase 2 producer, not
+-- pinned to a fixed product catalog — a deliberate simplification.
+-- avg_observed_price is an observed average across events, not a
+-- canonical list price. A real product dimension would fix this.
+
+with events as (
+    select * from {{ ref('stg_events') }}
+)
+
+select
+    product_id,
+    category,
+    count(*) as total_events,
+    count(*) filter (where event_type = 'purchase') as total_purchases,
+    round(avg(price)::numeric, 2) as avg_observed_price
+from events
+group by product_id, category`},
+{name:"dbt/models/marts/dim_time.sql",path:"clickstream-lakehouse\\dbt\\models\\marts\\dim_time.sql",code:`-- Built from observed (event_date, event_hour) combinations rather than
+-- a generated calendar spine — sufficient at this project's scale.
+-- dbt_utils.date_spine() is the standard fix if a full contiguous
+-- calendar (including hours with zero events) is needed later.
+
+with events as (
+    select distinct event_date, event_hour from {{ ref('stg_events') }}
+)
+
+select
+    event_date,
+    event_hour,
+    extract(dow from event_date) as day_of_week,
+    extract(dow from event_date) in (0, 6) as is_weekend
+from events`},
+{name:"dbt/models/marts/fact_user_sessions.sql",path:"clickstream-lakehouse\\dbt\\models\\marts\\fact_user_sessions.sql",code:`-- Grain: one row per session (not per event) — the standard star-schema
+-- move for clickstream data. Every column here is an aggregate over
+-- stg_events grouped by session_id.
+
+with events as (
+    select * from {{ ref('stg_events') }}
+)
+
+select
+    session_id,
+    user_id,
+    min(event_timestamp) as session_start,
+    max(event_timestamp) as session_end,
+    min(event_date) as event_date,
+    count(*) as event_count,
+    count(*) filter (where event_type = 'view_item') as view_count,
+    count(*) filter (where event_type = 'add_to_cart') as add_to_cart_count,
+    count(*) filter (where event_type = 'purchase') as purchase_count,
+    sum(revenue) as session_revenue,
+    (count(*) filter (where event_type = 'purchase')) > 0 as converted
+from events
+group by session_id, user_id`},
+{name:"dbt/models/marts/schema.yml",path:"clickstream-lakehouse\\dbt\\models\\marts\\schema.yml",code:`version: 2
+
+models:
+  - name: fact_user_sessions
+    description: One row per user session, aggregated from stg_events.
+    columns:
+      - name: session_id
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+
+  - name: dim_users
+    description: One row per user, with lifetime aggregates.
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: dim_products
+    description: One row per (product_id, category) combination observed.
+    columns:
+      - name: product_id
+        tests: [not_null]
+
+  - name: dim_time
+    description: One row per observed (event_date, event_hour) combination.`},
+{name:"tests/unit/test_sync_silver_to_postgres.py",path:"clickstream-lakehouse\\tests\\unit\\test_sync_silver_to_postgres.py",code:`"""
+tests/unit/test_sync_silver_to_postgres.py
+─────────────────────────────────────────────
+Phase 6 test suite for the Postgres sync job. No live Postgres needed —
+psycopg2.connect is mocked, so these assert on what SQL/values would
+have been sent, not on a real database round-trip.
+"""
+from __future__ import annotations
+
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+from spark_jobs.sync_silver_to_postgres import COLUMNS, INSERT_SQL, _write_partition
+
+
+def test_insert_sql_references_every_column():
+    for column in COLUMNS:
+        assert column in INSERT_SQL
+
+
+def test_insert_sql_has_conflict_handling():
+    assert "ON CONFLICT (event_id) DO NOTHING" in INSERT_SQL
+
+
+def _fake_row(**overrides):
+    base = {c: f"val_{c}" for c in COLUMNS}
+    base.update(overrides)
+    return SimpleNamespace(**base)
+
+
+@patch("spark_jobs.sync_silver_to_postgres.execute_values")
+@patch("spark_jobs.sync_silver_to_postgres.psycopg2.connect")
+def test_write_partition_upserts_rows_in_column_order(mock_connect, mock_execute_values):
+    mock_connect.return_value = MagicMock()
+    rows = [_fake_row(event_id="e1"), _fake_row(event_id="e2")]
+
+    _write_partition(rows)
+
+    assert mock_execute_values.called
+    sent_values = mock_execute_values.call_args.args[2]
+    assert len(sent_values) == 2
+    event_id_index = COLUMNS.index("event_id")
+    assert sent_values[0][event_id_index] == "e1"
+    assert sent_values[1][event_id_index] == "e2"
+
+
+@patch("spark_jobs.sync_silver_to_postgres.psycopg2.connect")
+def test_write_partition_skips_connection_for_empty_batch(mock_connect):
+    _write_partition([])
+    mock_connect.assert_not_called()`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}${f.updated?' <span class=\"upd\">●</span>':''}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}${f.updated?' <span class=\"upd\">● updated from earlier phase</span>':''}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>

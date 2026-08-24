@@ -1,0 +1,177 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.fnav .upd{color:#EF9F27;font-weight:700;margin-left:3px}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Phase</div><div style="font-size:18px;font-weight:500">7 of 8 <span style="font-weight:400;color:var(--color-text-tertiary)">(optional)</span></div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">4 (1 updated)</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">New tests</div><div style="font-size:18px;font-weight:500">0</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Deliverable</div><div style="font-size:14px;font-weight:500;line-height:1.4">Metabase dashboard: conversion funnel, active users, top products</div></div>
+</div>
+
+<div class="info">Flagged from the original proposal review: this is the first thing to cut if you're short on time, and it's the only phase with zero new automated tests — a BI dashboard is UI-configured, not code, so there's nothing meaningful to unit test. That's a legitimate engineering call, not a gap: don't feel obligated to invent tests here just to keep the streak going. Metabase over Superset for the same reason — one container, a built-in setup wizard, no separate metadata database to configure for local single-user use.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">Add Metabase + connect it to the Postgres warehouse</div></div>
+  <p>One new service, no build step needed — Metabase ships as a ready image and uses its bundled H2 database for its own app metadata (fine for local single-user use; a real deployment would point that at Postgres too, noted as a scope decision, not an oversight).</p>
+  <code class="cmd">docker compose up -d metabase
+open http://localhost:3000</code>
+  <p>Walk through the setup wizard (create an admin account, skip usage-data sharing if asked), then add a database connection:</p>
+  <div class="arch-box">Database type: PostgreSQL
+Host: postgres     Port: 5432
+Database name: warehouse
+Username: lakehouse   Password: lakehouse</div>
+  <div class="warn">Use the Docker service name <code style="font-family:var(--font-mono)">postgres</code> as the host, not <code style="font-family:var(--font-mono)">localhost</code> — Metabase is running inside the same Docker network as Postgres, so <code style="font-family:var(--font-mono)">localhost</code> from inside its container means "Metabase itself," not the host machine.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">Conversion funnel + active users — SQL questions</div></div>
+  <p>Metabase's "New Question → SQL query" editor accepts plain SQL directly against the warehouse dbt built in Phase 6. Paste each file's contents in, run it, save it as a question.</p>
+  <code class="cmd"># In Metabase: + New → SQL query → paste sql/dashboards/conversion_funnel.sql → Save as "Conversion Funnel"
+# Repeat for sql/dashboards/active_users_over_time.sql → Save as "Active Users (5-min buckets)"</code>
+  <p>For the funnel question, switch its visualization type to <b>Funnel</b> (Metabase auto-detects the three count columns as funnel stages); for active users, use <b>Line chart</b> with <code style="font-family:var(--font-mono)">window_start</code> on the x-axis.</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">Top products + assemble the dashboard</div></div>
+  <p>Same pattern for <code style="font-family:var(--font-mono)">sql/dashboards/top_products.sql</code> — save as a Table or Bar chart. Then create a new Dashboard, add all three questions to it, and arrange them.</p>
+  <code class="cmd"># In Metabase: + New → Dashboard → "Clickstream Overview"
+# Add Conversion Funnel, Active Users, Top Products</code>
+  <div class="success">If all three cards render real numbers (not "no results") and the dashboard is one URL you can bookmark and reload, Phase 7 is done. This is genuinely optional — if you're tight on time, a working pipeline with no dashboard is a stronger portfolio piece than a broken pipeline with one, so don't let this phase eat into Phase 8's polish time.</div>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Metabase is reachable</td><td>open http://localhost:3000</td><td>Setup wizard or login screen loads</td></tr>
+<tr><td>Postgres connection works</td><td>Admin → Databases → warehouse → Sync now</td><td>Tables (raw_events, fact_user_sessions, dim_*) appear in schema browser</td></tr>
+<tr><td>All 3 SQL questions return data</td><td>run each saved question</td><td>Non-empty result sets, no SQL errors</td></tr>
+<tr><td>Dashboard renders all 3 cards</td><td>open the "Clickstream Overview" dashboard URL</td><td>Funnel, line chart, and table all render with real numbers</td></tr>
+<tr><td>Dashboard reflects new data</td><td>note a metric, wait for a scheduled Airflow run, refresh</td><td>At least one number changes without touching Metabase config</td></tr>
+</table>
+<div class="warn">That last row is the one that actually proves the dashboard is live, not a one-time snapshot — worth doing once even though it just means waiting a couple of minutes.</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"docker-compose.yml",path:"clickstream-lakehouse\\docker-compose.yml",updated:true,code:`# UPDATED in Phase 7 — one new service added. Everything else
+# (zookeeper, kafka, postgres, spark-master, spark-worker, airflow) is
+# unchanged from earlier phases — keep them as-is in your actual file.
+
+  metabase:
+    image: metabase/metabase:v0.50.8
+    container_name: lakehouse-metabase
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [lakehouse-net]
+    ports:
+      - "3000:3000"
+    # Metabase's own app metadata uses its bundled H2 database by
+    # default — fine for local single-user use. A real deployment would
+    # set MB_DB_TYPE=postgres and point it at a dedicated Postgres
+    # database instead, kept out of scope here deliberately.
+    volumes:
+      - metabase-data:/metabase-data`},
+{name:"sql/dashboards/conversion_funnel.sql",path:"clickstream-lakehouse\\sql\\dashboards\\conversion_funnel.sql",code:`-- Conversion funnel: how many sessions reached each stage.
+-- Paste directly into Metabase's SQL question editor, visualize as Funnel.
+
+select
+    count(*) filter (where view_count > 0)        as sessions_with_view,
+    count(*) filter (where add_to_cart_count > 0)  as sessions_with_add_to_cart,
+    count(*) filter (where purchase_count > 0)     as sessions_with_purchase
+from fact_user_sessions;`},
+{name:"sql/dashboards/active_users_over_time.sql",path:"clickstream-lakehouse\\sql\\dashboards\\active_users_over_time.sql",code:`-- Distinct active users per 5-minute window, last 6 hours.
+-- Recomputed directly from raw_events rather than read from the Gold
+-- active_shoppers_5min Delta table — that table isn't synced into
+-- Postgres (only Silver is, via Phase 6's sync job), so the BI layer
+-- and the Gold layer compute this metric independently. Worth listing
+-- as future work: sync Gold aggregates into Postgres too, so a metric
+-- like this is computed exactly once instead of twice.
+-- Visualize as Line chart, window_start on the x-axis.
+
+select
+    date_trunc('hour', event_timestamp)
+      + (extract(minute from event_timestamp)::int / 5) * interval '5 minutes' as window_start,
+    count(distinct user_id) as active_users
+from raw_events
+where event_timestamp > now() - interval '6 hours'
+group by 1
+order by 1;`},
+{name:"sql/dashboards/top_products.sql",path:"clickstream-lakehouse\\sql\\dashboards\\top_products.sql",code:`-- Top 10 products by purchase count, with an estimated revenue figure.
+-- estimated_revenue uses dim_products' avg_observed_price (see that
+-- model's header comment) — an approximation, not a ledger-accurate
+-- number, since price isn't pinned per product in this dataset.
+-- Visualize as Table or Bar chart.
+
+select
+    product_id,
+    category,
+    total_purchases,
+    avg_observed_price,
+    round((total_purchases * avg_observed_price)::numeric, 2) as estimated_revenue
+from dim_products
+order by total_purchases desc
+limit 10;`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}${f.updated?' <span class=\"upd\">●</span>':''}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}${f.updated?' <span class=\"upd\">● updated from earlier phase</span>':''}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>

@@ -1,0 +1,376 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.fnav .upd{color:#EF9F27;font-weight:700;margin-left:3px}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Phase</div><div style="font-size:18px;font-weight:500">8 of 8</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">4 (1 updated)</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">New tests</div><div style="font-size:18px;font-weight:500">0</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Deliverable</div><div style="font-size:14px;font-weight:500;line-height:1.4">Final README, ARCHITECTURE.md, LIMITATIONS.md, and a demo script</div></div>
+</div>
+
+<div class="info">This is the phase that actually gets read. An interviewer skimming your repo spends far more time on the README than on any single Python file — and <code style="font-family:var(--font-mono)">LIMITATIONS.md</code> in particular is what turns "did you build all of this yourself" from a suspicious question into an easy one: every caveat in it was called out honestly, in real time, somewhere back in Phases 1–7. This phase just collects them in one place.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">README.md — the front door</div></div>
+  <p>Phase 1's README was a stub with a status checklist; this replaces it with the real thing — architecture diagram, one-command quick start, a completed status table, and a directory map. Assume the reader gives it 90 seconds before deciding whether to keep reading.</p>
+  <code class="cmd"># from a totally clean checkout, confirm the README's own instructions work:
+git clone <your-repo-url> test-checkout && cd test-checkout
+make up</code>
+  <div class="warn">If <code style="font-family:var(--font-mono)">make up</code> doesn't Just Work from a fresh clone — a hardcoded path, a missing <code style="font-family:var(--font-mono)">.env</code>, a step you did once by hand and forgot about — that's exactly the kind of gap Phase 1 warned about back at the start. Fix it now, not after someone else hits it.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">ARCHITECTURE.md — the "why," not the "what"</div></div>
+  <p>Pull together the engineering-decision callouts scattered across all seven phases' <span style="color:#0C447C">info boxes</span> into one document, organized by layer instead of by phase. This is the document to point an interviewer at if they ask "walk me through a design decision you're proud of."</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">LIMITATIONS.md — every caveat, in one place</div></div>
+  <p>Every <span style="color:#633806">warn box</span> across Phases 1–7 flagged something real: the unenforced producer/Spark schema contract, <code style="font-family:var(--font-mono)">dim_products</code>' approximated price, active-users computed twice, Airflow running as root, dbt not yet scheduled. Collecting them here — framed as scope decisions, not confessions — is what makes the project read as "engineered by someone who understands trade-offs" instead of "got lucky it worked."</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 4</div><div class="step-title">Demo script + final clean run</div></div>
+  <p><code style="font-family:var(--font-mono)">demo_script.md</code> is a beat-by-beat checklist for recording a 3–5 minute screen capture — the single artifact most likely to actually get watched in a hiring process. Do one full clean run-through first.</p>
+  <code class="cmd">docker compose down -v
+make up
+make topic
+python -m producer.run_producer --events-per-second 20 &
+./spark_jobs/submit.sh &
+docker exec lakehouse-airflow airflow dags unpause clickstream_silver_gold_pipeline</code>
+  <div class="success">If every phase's verification gate still passes on this fresh run — Bronze/Silver/Gold filling up, Airflow going green on schedule, Postgres and Metabase reflecting live data — the project is genuinely done, not just "done in the order I built it." Tag a release.</div>
+  <code class="cmd">git add . && git commit -m "Phase 8: final docs, architecture notes, limitations, demo script"
+git tag v1.0
+git push origin main --tags</code>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Clean-clone quick start works</td><td>fresh git clone, then make up</td><td>All 8 containers up, no manual steps beyond the README</td></tr>
+<tr><td>README status table matches reality</td><td>compare each checked phase against what's actually built</td><td>No phase marked done that doesn't pass its own verification gate</td></tr>
+<tr><td>ARCHITECTURE.md covers every phase</td><td>read-through</td><td>One section per major decision — ingestion, medallion, orchestration, modeling</td></tr>
+<tr><td>LIMITATIONS.md has no silent gaps</td><td>diff against every warn/info box across Phases 1–7</td><td>Every flagged caveat appears somewhere in the doc</td></tr>
+<tr><td>Demo script is actually followable</td><td>run through it once, screen recording or not</td><td>Every step's command/URL still works as written</td></tr>
+</table>
+<div class="warn">The README status table is worth double-checking specifically — it's tempting to mark a phase "done" because you built it weeks ago, without re-confirming it still passes its gate after later phases changed shared files (config.py, docker-compose.yml). A stale status table is worse than an honest "partially working" note.</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"README.md",path:"clickstream-lakehouse\\README.md",updated:true,code:`# Clickstream Lakehouse
+
+A fully local, zero-cloud e-commerce clickstream data lakehouse: real-time
+Kafka ingestion, Spark Structured Streaming with watermarking, a Delta Lake
+Bronze/Silver/Gold medallion architecture, Airflow orchestration, a dbt
+star schema in Postgres, and an optional BI dashboard — all running via
+Docker on a single machine. No Databricks account, no paid tier, no
+external signup required anywhere in this stack.
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the engineering decisions
+behind each layer, and [LIMITATIONS.md](./LIMITATIONS.md) for an honest
+list of what's intentionally out of scope.
+
+## Architecture
+
+\\\`\\\`\\\`
+Faker event generator ──▶ Kafka ──▶ Spark Structured Streaming
+                                          │ (watermark + validate + quarantine)
+                                          ▼
+                                    Bronze (Delta)
+                                          │ (dedup + enrich)
+                                          ▼
+                                    Silver (Delta) ──────────┐
+                                          │ (windowed agg +   │ (sync)
+                                          │  MERGE upsert)     ▼
+                                          ▼              Postgres (raw_events)
+                                    Gold (Delta)                │ (dbt)
+                                                                 ▼
+                                                    fact_user_sessions + dims
+                                                                 │
+                                                                 ▼
+                                                     Metabase dashboard (optional)
+
+Airflow schedules Bronze→Silver, Silver→Gold, and the Postgres sync as
+incremental batch runs, every 2 minutes, gated on a Bronze freshness check.
+\\\`\\\`\\\`
+
+## Quick start
+
+\\\`\\\`\\\`bash
+git clone <your-repo-url>
+cd clickstream-lakehouse
+make up                    # brings up all 8 containers
+make topic                 # creates the Kafka topic
+
+# in separate terminals:
+python -m producer.run_producer --events-per-second 20
+./spark_jobs/submit.sh     # Kafka -> Bronze, runs continuously
+
+# then, once:
+docker exec lakehouse-airflow airflow dags unpause clickstream_silver_gold_pipeline
+\\\`\\\`\\\`
+
+Open:
+- Spark UI — http://localhost:8080
+- Airflow — http://localhost:8081
+- Metabase — http://localhost:3000
+
+## Status
+
+| Phase | What it built | Status |
+|---|---|---|
+| 1 | Local infra — Kafka, Postgres, Spark cluster, Airflow (all Docker) | ✅ |
+| 2 | Weighted, funnel-shaped event generator + Kafka producer | ✅ |
+| 3 | Spark Structured Streaming — watermark, validate, quarantine split | ✅ |
+| 4 | Delta Lake Bronze/Silver/Gold medallion layers | ✅ |
+| 5 | Airflow orchestration — freshness gate + scheduled incremental runs | ✅ |
+| 6 | dbt star schema (fact_user_sessions + 3 dims) on Postgres | ✅ |
+| 7 | Metabase dashboard (optional) | ✅ |
+| 8 | Docs, architecture notes, limitations, demo script | ✅ |
+
+## Repo layout
+
+\\\`\\\`\\\`
+producer/          Kafka event generator (Phase 2)
+spark_jobs/         Streaming + batch Spark jobs (Phases 3-6)
+airflow/dags/        Orchestration DAG (Phase 5-6)
+dbt/                Star schema models + tests (Phase 6)
+sql/                Postgres init + Metabase dashboard queries
+tests/unit/          pytest suite — one file per phase with new logic
+data/                Delta tables + checkpoints (gitignored)
+\\\`\\\`\\\`
+
+## Tech stack
+
+Docker Compose · Apache Kafka · Apache Spark (Structured Streaming) ·
+Delta Lake · Apache Airflow · dbt Core · PostgreSQL · Metabase`},
+{name:"ARCHITECTURE.md",path:"clickstream-lakehouse\\ARCHITECTURE.md",code:`# Architecture & Engineering Decisions
+
+Organized by layer, not by phase — this is the document to read (or point
+an interviewer at) to understand *why* the pipeline is built the way it is.
+
+## Ingestion (Kafka + Spark Structured Streaming)
+
+- **Weighted event mix, not uniform random.** The producer generates a
+  funnel-shaped distribution (65% views, 10% purchases) because a uniform
+  mix would make every downstream conversion metric meaningless.
+- **Keyed by user_id.** Guarantees one user's events land on the same
+  Kafka partition in order — required for Silver's session-aware dedup
+  to behave correctly.
+- **Simulated late arrivals.** ~5% of events carry an intentionally
+  backdated timestamp, because watermarking has nothing to prove against
+  perfectly-ordered data.
+- **Three failure modes, one quarantine path.** Unparseable JSON, a
+  missing required field, and an unknown event_type are all routed aside
+  — never silently dropped — so nothing disappears without a trace.
+
+## Medallion layers (Delta Lake)
+
+- **Bronze is deliberately dumb.** Raw, append-only, unmodified except for
+  the ingestion-time validation split. No dedup, no enrichment — that's
+  what preserves full historical replay if a downstream bug ever needs
+  reprocessing from scratch.
+- **Silver dedups idempotently.** \`dropDuplicatesWithinWatermark\` only
+  needs to remember event_ids seen within the watermark window, not the
+  table's entire history — state stays bounded on a long-running job.
+- **Gold uses foreachBatch + MERGE, not append.** Streaming aggregations
+  re-emit an *updated* total for a window as more data arrives; append
+  would leave duplicate/stale rows for that window. MERGE keeps exactly
+  one current row per window.
+
+## Orchestration (Airflow)
+
+- **Silver/Gold switched from continuous streaming to
+  \`trigger(availableNow=True)\`.** This is what makes them schedulable —
+  each run processes what's new since last time, then exits. Only Kafka
+  ingestion stays a truly continuous process, since it has to keep up
+  with a live topic. Real lakehouses use this pattern specifically to
+  avoid paying for idle Spark clusters between runs.
+- **A freshness gate runs first.** If Bronze hasn't received a new Delta
+  commit recently, ingestion is probably down — there's no point running
+  Silver/Gold against stale data, so the DAG fails loudly instead of
+  quietly reprocessing nothing.
+- **DockerOperator launches fresh Spark containers per task**, on the
+  same Docker network, rather than exec-ing into the always-running
+  spark-master container — keeps each task's resource usage isolated and
+  visible in \`docker compose ps\` / \`docker stats\`.
+
+## Modeling (dbt + Postgres)
+
+- **fact_user_sessions is grain-per-session, not per-event.** The
+  standard star-schema move for clickstream data — every column is an
+  aggregate over stg_events grouped by session_id.
+- **stg_events is a thin pass-through.** Every mart model reads from it,
+  never straight from the Postgres source table, so a source-column
+  rename is a one-file fix instead of a hunt across every model.
+
+## BI (Metabase)
+
+- **Queries Postgres directly, not the Gold Delta tables.** Metabase
+  speaks SQL over JDBC, not Delta/Parquet — so dashboard metrics are
+  recomputed in SQL against the same warehouse dbt built, which means
+  some metrics (like active users) are computed twice across the stack.
+  See LIMITATIONS.md.`},
+{name:"LIMITATIONS.md",path:"clickstream-lakehouse\\LIMITATIONS.md",code:`# Known Limitations & Future Work
+
+Every item here was flagged as a deliberate scope decision during
+development, not discovered after the fact. Listing them explicitly is
+the point — it shows what was considered and set aside, not what was
+missed.
+
+## Schema & data contracts
+- **producer/schemas.py and spark_jobs/schema.py are two hand-maintained
+  copies of the same contract**, in two languages, with no automated
+  check that they stay in sync. A shared JSON Schema or Avro contract
+  with schema-registry validation on both ends would close this gap.
+- **dim_products.avg_observed_price is an approximation.** The producer
+  assigns a random price per *event*, not a fixed price per product, so
+  this column is an observed average across events — not a canonical
+  list price. A real product catalog dimension would fix this.
+
+## Duplicated logic
+- **Active-users-over-time is computed twice** — once in the Gold
+  \`active_shoppers_5min\` Delta table (Phase 4), and again as raw SQL
+  against \`raw_events\` for the Metabase dashboard (Phase 7) — because
+  Gold was never synced into Postgres, only Silver was. Syncing Gold
+  aggregates into Postgres directly would let the BI layer read a single
+  source of truth instead of recomputing the metric.
+
+## Operational scope
+- **The Airflow container runs as root** (\`user: "0:0"\`) so it can read
+  the mounted Docker socket for DockerOperator tasks — a reasonable local
+  -dev trade-off, not something to carry into a real deployment. A
+  production setup would add a dedicated non-root user to the host's
+  docker group instead.
+- **dbt run is still a manual step**, not yet a 5th task in the Airflow
+  DAG. The natural next extension — the DAG already proves out the
+  DockerOperator pattern needed to run it.
+- **No CDC and no true exactly-once semantics end-to-end.** At-least-once
+  delivery plus idempotent dedup/upsert at each hop (Kafka key ordering,
+  \`dropDuplicatesWithinWatermark\`, Delta MERGE, Postgres \`ON CONFLICT\`)
+  gets close in practice, but this isn't a formally exactly-once pipeline.
+
+## Scale
+- **Single-node Spark cluster** (one master, one worker) — never tested
+  at multi-node scale, and shuffle/partition tuning was done for a local
+  laptop, not a production cluster.
+- **No schema registry.** Events are plain JSON with app-level validation
+  in Spark, not Avro/Protobuf with a registry — fine at this scale, a
+  real constraint at higher throughput or with more producers.
+
+## Monitoring
+- **Alerting is Airflow's own UI/logs only** — no Slack, PagerDuty, or
+  email integration on task failure. The freshness gate proves the
+  *mechanism* works; wiring it to an actual notification channel is the
+  remaining step.
+- **Metabase uses its bundled H2 database for its own app metadata**,
+  not Postgres — acceptable for local single-user use, not for a
+  multi-user or production BI deployment.`},
+{name:"demo_script.md",path:"clickstream-lakehouse\\demo_script.md",code:`# Demo Script (3–5 min screen recording)
+
+A beat-by-beat checklist — not a script to read verbatim, just don't skip
+a beat. Do one full clean run-through before recording for real (see
+Phase 8, Day 4).
+
+## Setup (before recording starts)
+- [ ] \`docker compose down -v && make up\` — fresh containers
+- [ ] Producer and ingestion running in background terminals
+- [ ] Airflow DAG unpaused, at least one scheduled run already green
+
+## Beats
+
+1. **README.md architecture diagram** (10s) — orient the viewer: Kafka →
+   Spark → Delta medallion → Airflow → Postgres/dbt → Metabase.
+
+2. **Live event flow** (30s) — \`kafka-console-consumer\` showing real
+   JSON events scrolling, then point out one with \`"is_late": true\`.
+
+3. **Spark UI** (20s) — http://localhost:8080, one worker registered,
+   active streaming query for Kafka ingestion.
+
+4. **Delta tables growing** (30s) — quick \`spark.read.format('delta')...
+   .count()\` on bronze/silver/gold, run twice a few seconds apart to
+   show the count increasing live.
+
+5. **Airflow DAG graph view** (30s) — http://localhost:8081, show the
+   4-task DAG (freshness gate → Bronze→Silver → Silver→Gold → Postgres
+   sync), click into a recent green run.
+
+6. **Kill ingestion, show the freshness gate catch it** (30s) — stop
+   \`stream_ingest.py\`, trigger the DAG, watch \`check_bronze_freshness\`
+   actually fail. Restart ingestion, trigger again, watch it go green.
+   This is the single most convincing 30 seconds of the whole demo.
+
+7. **Postgres + dbt** (20s) — \`dbt docs generate && dbt docs serve\`,
+   show the lineage graph: stg_events → fact_user_sessions / dims.
+
+8. **Metabase dashboard** (30s) — live conversion funnel, active users
+   line chart, top products table.
+
+9. **Close on LIMITATIONS.md** (10s) — "here's what I'd do next in a
+   real deployment" — schema registry, dbt in the DAG, Gold synced to
+   Postgres. Ends the demo on engineering judgment, not just working code.`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}${f.updated?' <span class=\"upd\">●</span>':''}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}${f.updated?' <span class=\"upd\">● updated from Phase 1</span>':''}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>

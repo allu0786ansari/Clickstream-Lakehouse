@@ -1,0 +1,12 @@
+FROM apache/spark:3.5.1-python3
+
+# Delta Lake and psycopg2 are needed by the Spark jobs.
+USER root
+RUN pip install --no-cache-dir \
+	delta-spark==3.2.0 \
+	psycopg2-binary==2.9.9
+COPY spark_entrypoint.sh /opt/spark-entrypoint.sh
+RUN chmod +x /opt/spark-entrypoint.sh
+USER 185
+
+ENTRYPOINT ["/opt/spark-entrypoint.sh"]

@@ -1,0 +1,44 @@
+# UPDATED — added the two relationship tests the original proposal
+# called for ("referential integrity between fact and dimensions",
+# plural) that were missing before this patch: event_date -> dim_time
+# and first_product_id -> dim_products.
+
+version: 2
+
+models:
+  - name: fact_user_sessions
+    description: One row per user session, aggregated from stg_events.
+    columns:
+      - name: session_id
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+      - name: event_date
+        tests:
+          - relationships:
+              to: ref('dim_time')
+              field: event_date
+      - name: first_product_id
+        tests:
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+
+  - name: dim_users
+    description: One row per user, with lifetime aggregates.
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: dim_products
+    description: One row per (product_id, category) combination observed.
+    columns:
+      - name: product_id
+        tests: [not_null]
+
+  - name: dim_time
+    description: One row per observed (event_date, event_hour) combination.

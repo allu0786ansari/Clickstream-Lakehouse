@@ -1,0 +1,163 @@
+networks:
+  lakehouse-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  kafka-data:
+  spark-data:
+  metabase-data:
+
+services:
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    container_name: lakehouse-zookeeper
+    networks: [lakehouse-net]
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo srvr | nc localhost 2181 | grep -q 'Zookeeper version'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: lakehouse-kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    networks: [lakehouse-net]
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 20 kafka-broker-api-versions --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+
+  postgres:
+    image: postgres:16
+    container_name: lakehouse-postgres
+    networks: [lakehouse-net]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Only runs on first init of an EMPTY data dir â€” "docker compose
+      # down -v" is required to re-trigger it after the first run.
+      - ./sql/init_raw_events.sql:/docker-entrypoint-initdb.d/01_init_raw_events.sql:ro
+      - ./sql/init_gold_tables.sql:/docker-entrypoint-initdb.d/02_init_gold_tables.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  spark-master:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    image: clickstream-lakehouse/spark:3.5.1
+    container_name: lakehouse-spark-master
+    networks: [lakehouse-net]
+    env_file: .env
+    environment:
+      SPARK_MODE: master
+      PYTHONPATH: /opt/project
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - ./spark_jobs:/opt/project/spark_jobs
+      - ./data:/opt/lakehouse-data
+      - spark-data:/bitnami
+
+  spark-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    image: clickstream-lakehouse/spark:3.5.1
+    container_name: lakehouse-spark-worker
+    depends_on: [spark-master]
+    networks: [lakehouse-net]
+    env_file: .env
+    environment:
+      SPARK_MODE: worker
+      PYTHONPATH: /opt/project
+      SPARK_MASTER_URL: spark://spark-master:7077
+      SPARK_WORKER_MEMORY: ${SPARK_WORKER_MEMORY}
+      SPARK_WORKER_CORES: ${SPARK_WORKER_CORES}
+    volumes:
+      - ./spark_jobs:/opt/project/spark_jobs
+      - ./data:/opt/lakehouse-data
+
+# UPDATED in Phase 5 â€” only the \`airflow\` service changed.
+# Everything else (zookeeper, kafka, postgres, spark-master, spark-worker)
+# is unchanged from Phase 1; omitted here for brevity â€” keep them as-is
+# in your actual file and just replace the airflow service block below.
+
+  airflow:
+    image: apache/airflow:2.9.3
+    container_name: lakehouse-airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [lakehouse-net]
+    ports:
+      - "8081:8080"
+    # Runs as root so the container can read the mounted Docker socket.
+    # A real production setup would add a dedicated non-root user to the
+    # host's docker group instead â€” noted here as a deliberate local-dev
+    # trade-off, not an oversight.
+    user: "0:0"
+    env_file: .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # DockerOperator bind-mount sources must be HOST paths, since the
+      # new containers it launches are created by the HOST's Docker
+      # daemon via the mounted socket below â€” not paths inside this
+      # Airflow container.
+      HOST_PROJECT_DIR: ${PWD}
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./data:/opt/lakehouse-data
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: standalone
+
+  metabase:
+    image: metabase/metabase:v0.50.8
+    container_name: lakehouse-metabase
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [lakehouse-net]
+    ports:
+      - "3000:3000"
+    # Metabase's own app metadata uses its bundled H2 database by
+    # default â€” fine for local single-user use. A real deployment would
+    # set MB_DB_TYPE=postgres and point it at a dedicated Postgres
+    # database instead, kept out of scope here deliberately.
+    volumes:
+      - metabase-data:/metabase-data

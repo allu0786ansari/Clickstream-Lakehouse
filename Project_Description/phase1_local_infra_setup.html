@@ -1,0 +1,342 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Phase</div><div style="font-size:18px;font-weight:500">1 of 8</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">6</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Containers</div><div style="font-size:18px;font-weight:500">6</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Deliverable</div><div style="font-size:14px;font-weight:500;line-height:1.4">One-command local stack: Kafka, Postgres, Spark, Airflow — zero cloud accounts</div></div>
+</div>
+
+<div class="info">Phase 1 of 8 — pure infrastructure, no pipeline logic yet. The only goal this phase is: <code style="font-family:var(--font-mono)">docker compose up -d</code> brings up all six containers cleanly, on a shared network, with no port conflicts, and every service is independently reachable and verifiable. Every later phase (event generation, Spark streaming, dbt, orchestration) assumes this foundation just works — so it's worth getting genuinely solid before moving on, rather than patching infra issues mid-Phase-3.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">Project scaffolding + Docker network</div></div>
+  <p>Create the repo skeleton and an empty <code style="font-family:var(--font-mono)">docker-compose.yml</code> with just the shared network defined. Getting the directory layout right now means every later phase drops files into a place that already exists.</p>
+  <code class="cmd">mkdir -p clickstream-lakehouse/{producer,spark_jobs,dbt,airflow/dags,data/bronze,data/silver,data/gold}
+cd clickstream-lakehouse
+git init</code>
+  <p>Create the six source files listed in the "All source files" tab: <code style="font-family:var(--font-mono)">docker-compose.yml</code>, <code style="font-family:var(--font-mono)">.env</code>, <code style="font-family:var(--font-mono)">Makefile</code>, <code style="font-family:var(--font-mono)">.gitignore</code>, <code style="font-family:var(--font-mono)">requirements.txt</code>, <code style="font-family:var(--font-mono)">README.md</code>.</p>
+  <code class="cmd">docker compose config</code>
+  <div class="info">If <code style="font-family:var(--font-mono)">docker compose config</code> prints the resolved YAML with no errors, the compose file is syntactically valid and your <code style="font-family:var(--font-mono)">.env</code> variables are being substituted correctly — worth checking before adding any actual services.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">Kafka + Zookeeper</div></div>
+  <p>Bring up the messaging layer first since every later phase (producer, Spark streaming) depends on it existing. Using Confluent's images here — they're the most widely documented, which matters when something breaks at 11pm.</p>
+  <code class="cmd">docker compose up -d zookeeper kafka
+docker compose ps</code>
+  <p>Create the topic the producer will write to and confirm it exists:</p>
+  <code class="cmd">docker exec lakehouse-kafka kafka-topics --create --topic ecommerce.clickstream --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1
+docker exec lakehouse-kafka kafka-topics --list --bootstrap-server localhost:9092</code>
+  <div class="warn">If <code style="font-family:var(--font-mono)">kafka-topics --list</code> hangs or refuses the connection, Zookeeper likely isn't fully ready yet — Kafka's healthcheck should prevent this, but if you removed it, just wait ~10s and retry rather than assuming something's broken.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">PostgreSQL + local Spark cluster</div></div>
+  <p>Postgres is the eventual serving warehouse for dbt (Phase 6); standing it up now means later phases don't have to think about it. Spark runs as a real master+worker cluster in Docker — no Databricks account, no external signup — using the <code style="font-family:var(--font-mono)">bitnami/spark</code> image, which ships a working standalone cluster out of the box.</p>
+  <code class="cmd">docker compose up -d postgres spark-master spark-worker
+docker compose ps</code>
+  <code class="cmd">docker exec lakehouse-postgres pg_isready -U lakehouse</code>
+  <p>Open <code style="font-family:var(--font-mono)">http://localhost:8080</code> in a browser — the Spark master UI should show one worker registered underneath it, with the cores/memory you set in <code style="font-family:var(--font-mono)">docker-compose.yml</code>.</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 4</div><div class="step-title">Airflow (standalone mode)</div></div>
+  <p>For Phase 1, Airflow runs in <code style="font-family:var(--font-mono)">standalone</code> mode with SQLite and the SequentialExecutor — this is intentionally the simplest possible config, just to prove the webserver and scheduler come up. Phase 5 is where the real DAG gets built; swapping the executor/backend later (e.g. to LocalExecutor against the Postgres container already running) is a config change, not a redesign.</p>
+  <code class="cmd">docker compose up -d airflow
+docker compose logs -f airflow</code>
+  <div class="info">Standalone mode prints an auto-generated admin password to the logs on first boot — copy it, you'll need it to log into <code style="font-family:var(--font-mono)">http://localhost:8081</code>. Username is <code style="font-family:var(--font-mono)">admin</code>.</div>
+  <code class="cmd">curl -s http://localhost:8081/health</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 5</div><div class="step-title">Full stack integration — one-command run</div></div>
+  <p>Everything above should now come up together, cleanly, from a fresh checkout. This is the moment that matters most for a portfolio project: an interviewer cloning your repo and running one command with no errors is worth more than any individual feature.</p>
+  <code class="cmd">docker compose down -v
+make up
+make ps</code>
+  <div class="success">If all six containers show "Up" (or "Up (healthy)" for services with healthchecks) and none are restarting in a loop, Phase 1 is done. Commit at this point before starting Phase 2 — it's a clean, working checkpoint.</div>
+  <code class="cmd">git add .
+git commit -m "Phase 1: local infra — Kafka, Postgres, Spark cluster, Airflow, all via Docker, zero cloud accounts"</code>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Compose file is valid</td><td>docker compose config</td><td>Resolved YAML prints, exit code 0</td></tr>
+<tr><td>All containers running</td><td>docker compose ps</td><td>6/6 services "Up"</td></tr>
+<tr><td>Kafka topic exists</td><td>kafka-topics --list</td><td>ecommerce.clickstream listed</td></tr>
+<tr><td>Postgres accepting connections</td><td>pg_isready -U lakehouse</td><td>"accepting connections"</td></tr>
+<tr><td>Spark worker registered</td><td>open http://localhost:8080</td><td>1 worker shown under master</td></tr>
+<tr><td>Airflow webserver healthy</td><td>curl localhost:8081/health</td><td>HTTP 200, metadatabase "healthy"</td></tr>
+<tr><td>Stack survives a cold restart</td><td>docker compose down && docker compose up -d</td><td>Same 6/6 "Up" result, no manual fixes needed</td></tr>
+</table>
+<div class="warn">The last row matters more than it looks — a stack that only works the first time you bring it up (because of manual steps you forgot you did) isn't actually reproducible. Always re-verify from a cold <code style="font-family:var(--font-mono)">docker compose down</code> before calling a phase done.</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"docker-compose.yml",path:"clickstream-lakehouse\\docker-compose.yml",code:`networks:
+  lakehouse-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  kafka-data:
+  spark-data:
+
+services:
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    container_name: lakehouse-zookeeper
+    networks: [lakehouse-net]
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo ruok | nc localhost 2181 | grep imok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: lakehouse-kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    networks: [lakehouse-net]
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16
+    container_name: lakehouse-postgres
+    networks: [lakehouse-net]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: \${POSTGRES_USER}
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD}
+      POSTGRES_DB: \${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  spark-master:
+    image: bitnami/spark:3.5
+    container_name: lakehouse-spark-master
+    networks: [lakehouse-net]
+    environment:
+      SPARK_MODE: master
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - ./spark_jobs:/opt/spark-jobs
+      - ./data:/opt/lakehouse-data
+      - spark-data:/bitnami
+
+  spark-worker:
+    image: bitnami/spark:3.5
+    container_name: lakehouse-spark-worker
+    depends_on: [spark-master]
+    networks: [lakehouse-net]
+    environment:
+      SPARK_MODE: worker
+      SPARK_MASTER_URL: spark://spark-master:7077
+      SPARK_WORKER_MEMORY: \${SPARK_WORKER_MEMORY}
+      SPARK_WORKER_CORES: \${SPARK_WORKER_CORES}
+    volumes:
+      - ./spark_jobs:/opt/spark-jobs
+      - ./data:/opt/lakehouse-data
+
+  airflow:
+    image: apache/airflow:2.9.3
+    container_name: lakehouse-airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [lakehouse-net]
+    ports:
+      - "8081:8080"
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+    command: standalone`},
+{name:".env",path:"clickstream-lakehouse\\.env",code:`# Postgres (serving warehouse — used from Phase 6 onward)
+POSTGRES_USER=lakehouse
+POSTGRES_PASSWORD=lakehouse
+POSTGRES_DB=warehouse
+
+# Spark worker sizing — tune down if your machine has less than 8GB free
+SPARK_WORKER_MEMORY=2G
+SPARK_WORKER_CORES=2`},
+{name:"Makefile",path:"clickstream-lakehouse\\Makefile",code:`.PHONY: up down ps logs clean topic
+
+up:
+	docker compose up -d
+
+down:
+	docker compose down
+
+ps:
+	docker compose ps
+
+logs:
+	docker compose logs -f
+
+clean:
+	docker compose down -v
+
+topic:
+	docker exec lakehouse-kafka kafka-topics --create \\
+		--topic ecommerce.clickstream \\
+		--bootstrap-server localhost:9092 \\
+		--partitions 3 --replication-factor 1 \\
+		--if-not-exists`},
+{name:".gitignore",path:"clickstream-lakehouse\\.gitignore",code:`.env
+__pycache__/
+*.pyc
+.venv/
+data/bronze/
+data/silver/
+data/gold/
+*.db
+.DS_Store
+airflow/logs/
+airflow/airflow.db
+dbt/target/
+dbt/logs/`},
+{name:"requirements.txt",path:"clickstream-lakehouse\\requirements.txt",code:`kafka-python==2.0.2
+faker==25.8.0
+pyspark==3.5.1
+delta-spark==3.2.0
+psycopg2-binary==2.9.9
+dbt-postgres==1.8.0
+python-dotenv==1.0.1`},
+{name:"README.md",path:"clickstream-lakehouse\\README.md",code:`# Clickstream Lakehouse — Phase 1: Local Infrastructure
+
+Fully local, zero-cloud e-commerce clickstream lakehouse. Everything below
+runs via Docker on your own machine — no Databricks account, no paid tier,
+no external signup.
+
+## Prerequisites
+- Docker Desktop (or Docker Engine + Compose plugin)
+- ~6GB free RAM for the full stack (Kafka + Postgres + Spark + Airflow)
+
+## Run it
+\\\`\\\`\\\`bash
+cp .env.example .env   # or just use the committed defaults
+make up
+make ps
+\\\`\\\`\\\`
+
+## Services & ports
+| Service        | Port | Purpose                                   |
+|----------------|------|--------------------------------------------|
+| Kafka          | 9092 | Event broker (topic: ecommerce.clickstream)|
+| Zookeeper      | 2181 | Kafka coordination                        |
+| PostgreSQL     | 5432 | Serving warehouse (used from Phase 6)     |
+| Spark Master UI| 8080 | Cluster status, running jobs              |
+| Spark Master   | 7077 | Job submission endpoint                   |
+| Airflow UI     | 8081 | DAG runs (used from Phase 5)              |
+
+## Status
+- [x] Phase 1 — local infra (this README)
+- [ ] Phase 2 — event generator + Kafka producer
+- [ ] Phase 3 — Spark Structured Streaming ingestion
+- [ ] Phase 4 — Delta Lake medallion layers
+- [ ] Phase 5 — Airflow orchestration
+- [ ] Phase 6 — dbt star schema + tests
+- [ ] Phase 7 — BI dashboard (optional)
+- [ ] Phase 8 — docs & polish`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>

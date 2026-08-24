@@ -1,0 +1,387 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Phase</div><div style="font-size:18px;font-weight:500">3 of 8</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">5</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">New tests</div><div style="font-size:18px;font-weight:500">5</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Deliverable</div><div style="font-size:14px;font-weight:500;line-height:1.4">Spark Structured Streaming job: watermarked, schema-validated, valid/quarantine split</div></div>
+</div>
+
+<div class="info">This is the phase that actually earns the word "industrial" in the proposal. Anyone can read JSON off Kafka — the engineering is in <b>what happens to a record that doesn't parse, is missing a field, or arrives 20 minutes late</b>. This phase writes to a temporary <code style="font-family:var(--font-mono)">_dev_preview</code> location so the logic is verifiable now; Phase 4 swaps that sink for real Bronze/Silver Delta writes without touching the parsing or watermarking logic built here.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">spark_jobs/schema.py + spark_jobs/config.py</div></div>
+  <p>The PySpark schema deliberately mirrors <code style="font-family:var(--font-mono)">producer/schemas.py</code> field-for-field — this is the "same contract in two languages" problem every streaming pipeline has. If the producer adds a field and this doesn't get updated, Spark won't error; it'll just silently ignore the new field, which is a worse failure mode than a crash.</p>
+  <code class="cmd">mkdir -p spark_jobs
+touch spark_jobs/__init__.py</code>
+  <div class="warn">There is no automated check that these two schemas stay in sync — that's a real gap, worth naming explicitly in your README as a "what I'd add for production" item (e.g. a shared JSON Schema or Avro contract with schema-registry validation on both ends).</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">Connect Spark to Kafka</div></div>
+  <p>Before writing any parsing logic, confirm Spark can actually read from the Kafka topic. Note the bootstrap address here is <code style="font-family:var(--font-mono)">kafka:29092</code> — the internal Docker-network listener from Phase 1's compose file — not <code style="font-family:var(--font-mono)">localhost:9092</code>, which only works from the host.</p>
+  <code class="cmd">docker exec -it lakehouse-spark-master spark-submit \
+  --master spark://spark-master:7077 \
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
+  -c "
+from pyspark.sql import SparkSession
+spark = SparkSession.builder.appName('kafka-check').getOrCreate()
+df = spark.readStream.format('kafka') \\
+    .option('kafka.bootstrap.servers', 'kafka:29092') \\
+    .option('subscribe', 'ecommerce.clickstream') \\
+    .load()
+print(df.schema)
+"</code>
+  <div class="info">If this prints Kafka's raw schema (key/value/topic/partition/offset/timestamp as binary/string columns) with no connection error, Spark can see the broker — the packages flag is what pulls in the Kafka connector JARs on first run, so expect a one-time download delay.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">spark_jobs/stream_ingest.py — parse, validate, watermark, split</div></div>
+  <p><code style="font-family:var(--font-mono)">parse_and_validate()</code> treats three distinct failure modes the same way — routed aside, never silently dropped: JSON that doesn't parse, a required field that's null, and an <code style="font-family:var(--font-mono)">event_type</code> outside the known set. The watermark is applied only to the valid stream, since a malformed record has no trustworthy timestamp to watermark against.</p>
+  <code class="cmd">pip install pytest
+pytest tests/unit/test_stream_ingest.py -v</code>
+  <div class="info">These tests run against a local, non-streaming SparkSession — a streaming query can't be asserted on directly in a normal test, but <code style="font-family:var(--font-mono)">parse_and_validate()</code> is written as a plain DataFrame-in, DataFrame-out function, so it's testable in batch mode without spinning up Kafka at all.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 4</div><div class="step-title">Run it end-to-end against real Kafka traffic</div></div>
+  <p>With Phase 2's producer feeding the topic, submit the real streaming job and confirm both output paths fill up as expected.</p>
+  <code class="cmd"># terminal 1 — keep real traffic flowing
+python -m producer.run_producer --events-per-second 20
+
+# terminal 2 — submit the streaming job
+chmod +x spark_jobs/submit.sh
+./spark_jobs/submit.sh</code>
+  <p>In a third terminal, manually inject one guaranteed-malformed message to confirm the quarantine path actually catches something real, not just unit-test fixtures:</p>
+  <code class="cmd">echo '{"event_id": "bad-1", "event_type": "not_a_real_type"}' | \
+  docker exec -i lakehouse-kafka kafka-console-producer \
+  --topic ecommerce.clickstream --bootstrap-server localhost:9092</code>
+  <div class="success">If <code style="font-family:var(--font-mono)">data/_dev_preview/valid</code> is steadily growing with new parquet files and <code style="font-family:var(--font-mono)">data/_dev_preview/quarantine</code> contains that one bad message, Phase 3 is done. Stop the job with Ctrl-C, commit, and move to Phase 4 — where these two temporary sinks get replaced by real Bronze/Silver Delta tables.</div>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Unit tests pass</td><td>pytest tests/unit/test_stream_ingest.py -v</td><td>5 passed</td></tr>
+<tr><td>Spark reaches Kafka</td><td>read df.schema from the topic (Day 2 snippet)</td><td>Prints key/value/topic/partition/offset/timestamp schema, no connection error</td></tr>
+<tr><td>Streaming job starts cleanly</td><td>./spark_jobs/submit.sh</td><td>No exceptions in the driver log; two active streaming queries listed</td></tr>
+<tr><td>Valid events reach the valid sink</td><td>ls data/_dev_preview/valid</td><td>New .parquet files appear while the producer runs</td></tr>
+<tr><td>Malformed message is quarantined, not dropped</td><td>inject bad message, then ls data/_dev_preview/quarantine</td><td>A new file appears containing the bad JSON string</td></tr>
+<tr><td>Job resumes cleanly after a restart</td><td>Ctrl-C the job, restart ./spark_jobs/submit.sh</td><td>No duplicate reprocessing from offset 0 — checkpoint resumes from where it left off</td></tr>
+</table>
+<div class="warn">That last row is easy to skip but catches a real bug class: if <code style="font-family:var(--font-mono)">checkpointLocation</code> isn't set correctly (or isn't persisted outside the container), every restart reprocesses the entire topic from <code style="font-family:var(--font-mono)">earliest</code> again — which won't show up as an error, just as silently duplicated data downstream.</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"spark_jobs/schema.py",path:"clickstream-lakehouse\\spark_jobs\\schema.py",code:`"""
+spark_jobs/schema.py
+─────────────────────
+PySpark schema mirroring producer/schemas.py's ClickstreamEvent. This is
+the second half of a "one contract, two languages" pair — if a field
+changes on the producer side, it must change here too, or Spark will
+either ignore the new field or quarantine every record with it.
+"""
+from pyspark.sql.types import StructType, StructField, StringType, DoubleType, BooleanType
+
+CLICKSTREAM_EVENT_SCHEMA = StructType([
+    StructField("event_id", StringType(), nullable=False),
+    StructField("event_type", StringType(), nullable=False),
+    StructField("user_id", StringType(), nullable=False),
+    StructField("session_id", StringType(), nullable=False),
+    StructField("product_id", StringType(), nullable=False),
+    StructField("category", StringType(), nullable=False),
+    StructField("price", DoubleType(), nullable=False),
+    StructField("event_timestamp", StringType(), nullable=False),  # cast to timestamp after parse
+    StructField("is_late", BooleanType(), nullable=True),
+])
+
+VALID_EVENT_TYPES = ("view_item", "add_to_cart", "purchase", "remove_from_cart")`},
+{name:"spark_jobs/config.py",path:"clickstream-lakehouse\\spark_jobs\\config.py",code:`"""
+spark_jobs/config.py
+──────────────────────
+Job-level tuning, sourced from environment variables so the same code
+runs unmodified locally today and under Airflow from Phase 5 onward.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+
+def _int(name: str, default: int) -> int:
+    return int(os.environ.get(name, default))
+
+
+@dataclass(frozen=True)
+class StreamConfig:
+    # kafka:29092 is the internal Docker-network listener from Phase 1's
+    # compose file — NOT localhost:9092, which only works from the host.
+    kafka_bootstrap_servers: str = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "kafka:29092")
+    kafka_topic: str = os.environ.get("KAFKA_TOPIC", "ecommerce.clickstream")
+    watermark_delay: str = os.environ.get("WATERMARK_DELAY", "10 minutes")
+    shuffle_partitions: int = _int("SPARK_SHUFFLE_PARTITIONS", 4)
+    checkpoint_dir: str = os.environ.get("CHECKPOINT_DIR", "/opt/lakehouse-data/_checkpoints/stream_ingest")
+    # Temporary sinks for Phase 3 verification — Phase 4 replaces these
+    # with real Bronze/Silver Delta table writes.
+    valid_output_dir: str = os.environ.get("VALID_OUTPUT_DIR", "/opt/lakehouse-data/_dev_preview/valid")
+    quarantine_output_dir: str = os.environ.get("QUARANTINE_OUTPUT_DIR", "/opt/lakehouse-data/_dev_preview/quarantine")
+
+
+CONFIG = StreamConfig()`},
+{name:"spark_jobs/stream_ingest.py",path:"clickstream-lakehouse\\spark_jobs\\stream_ingest.py",code:`"""
+spark_jobs/stream_ingest.py
+────────────────────────────
+Phase 3: read the raw Kafka clickstream, apply a watermark for
+late-arriving events, validate against the schema, and split the stream
+into a valid path and a quarantine path for malformed records.
+
+Writes to a temporary "_dev_preview" location so the logic is verifiable
+now. Phase 4 replaces these two sinks with real Bronze/Silver Delta
+writes — the parsing/watermarking logic built here doesn't change.
+"""
+from __future__ import annotations
+
+from pyspark.sql import SparkSession, DataFrame
+from pyspark.sql.functions import from_json, col, to_timestamp, current_timestamp
+from pyspark.sql.types import StructType
+
+from spark_jobs.config import CONFIG
+from spark_jobs.schema import CLICKSTREAM_EVENT_SCHEMA, VALID_EVENT_TYPES
+
+
+def build_spark_session(app_name: str = "clickstream-stream-ingest") -> SparkSession:
+    return (
+        SparkSession.builder
+        .appName(app_name)
+        .config("spark.sql.shuffle.partitions", CONFIG.shuffle_partitions)
+        .getOrCreate()
+    )
+
+
+def read_kafka_stream(spark: SparkSession) -> DataFrame:
+    return (
+        spark.readStream
+        .format("kafka")
+        .option("kafka.bootstrap.servers", CONFIG.kafka_bootstrap_servers)
+        .option("subscribe", CONFIG.kafka_topic)
+        .option("startingOffsets", "earliest")
+        .load()
+    )
+
+
+def parse_and_validate(raw: DataFrame, schema: StructType = CLICKSTREAM_EVENT_SCHEMA) -> tuple[DataFrame, DataFrame]:
+    """Returns (valid_df, quarantine_df). A record is quarantined if JSON
+    parsing failed OR a required field is null OR event_type isn't one of
+    the known values — three distinct real-world failure modes, all
+    handled the same way: routed aside, never silently dropped."""
+    parsed = (
+        raw.selectExpr("CAST(value AS STRING) AS json_str", "timestamp AS kafka_ingest_ts")
+        .withColumn("event", from_json(col("json_str"), schema))
+    )
+
+    is_parseable = col("event").isNotNull()
+    has_required_fields = (
+        col("event.event_id").isNotNull()
+        & col("event.user_id").isNotNull()
+        & col("event.event_timestamp").isNotNull()
+    )
+    has_valid_type = col("event.event_type").isin(*VALID_EVENT_TYPES)
+    is_valid = is_parseable & has_required_fields & has_valid_type
+
+    valid_df = (
+        parsed.filter(is_valid)
+        .select("event.*", "kafka_ingest_ts")
+        .withColumn("event_timestamp", to_timestamp(col("event_timestamp")))
+        .withWatermark("event_timestamp", CONFIG.watermark_delay)
+    )
+
+    quarantine_df = (
+        parsed.filter(~is_valid)
+        .select("json_str", "kafka_ingest_ts")
+        .withColumn("quarantined_at", current_timestamp())
+    )
+
+    return valid_df, quarantine_df
+
+
+def run() -> None:
+    spark = build_spark_session()
+    spark.sparkContext.setLogLevel("WARN")
+
+    raw = read_kafka_stream(spark)
+    valid_df, quarantine_df = parse_and_validate(raw)
+
+    valid_query = (
+        valid_df.writeStream
+        .format("parquet")
+        .option("path", CONFIG.valid_output_dir)
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/valid")
+        .outputMode("append")
+        .start()
+    )
+
+    quarantine_query = (
+        quarantine_df.writeStream
+        .format("parquet")
+        .option("path", CONFIG.quarantine_output_dir)
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/quarantine")
+        .outputMode("append")
+        .start()
+    )
+
+    valid_query.awaitTermination()
+    quarantine_query.awaitTermination()
+
+
+if __name__ == "__main__":
+    run()`},
+{name:"spark_jobs/submit.sh",path:"clickstream-lakehouse\\spark_jobs\\submit.sh",code:`#!/usr/bin/env bash
+# Run from the host — execs spark-submit inside the spark-master
+# container so job code and cluster share the exact same Spark version
+# and JAR cache, avoiding version-mismatch errors between host and cluster.
+set -euo pipefail
+
+docker exec -it lakehouse-spark-master spark-submit \\
+  --master spark://spark-master:7077 \\
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \\
+  /opt/spark-jobs/stream_ingest.py`},
+{name:"tests/unit/test_stream_ingest.py",path:"clickstream-lakehouse\\tests\\unit\\test_stream_ingest.py",code:`"""
+tests/unit/test_stream_ingest.py
+─────────────────────────────────
+Phase 3 test suite. A streaming query can't be asserted on directly in a
+normal test, so these tests call parse_and_validate() against a static
+(batch) DataFrame built with the same columns Spark's Kafka source
+produces — the parsing/validation logic doesn't care whether the input
+DataFrame is streaming or batch, only .writeStream does.
+"""
+from __future__ import annotations
+
+import json
+
+import pytest
+from pyspark.sql import SparkSession
+
+from spark_jobs.stream_ingest import parse_and_validate
+
+VALID_EVENT = {
+    "event_id": "e1", "event_type": "view_item", "user_id": "u1",
+    "session_id": "s1", "product_id": "p1", "category": "toys",
+    "price": 9.99, "event_timestamp": "2026-01-01T00:00:00Z", "is_late": False,
+}
+
+
+@pytest.fixture(scope="module")
+def spark():
+    session = SparkSession.builder.master("local[1]").appName("test-stream-ingest").getOrCreate()
+    yield session
+    session.stop()
+
+
+def _kafka_row(payload):
+    value = payload if isinstance(payload, str) else json.dumps(payload)
+    return (value.encode("utf-8"), "2026-01-01T00:00:00.000Z")
+
+
+def test_valid_event_passes_through(spark):
+    raw = spark.createDataFrame([_kafka_row(VALID_EVENT)], ["value", "timestamp"])
+    valid_df, quarantine_df = parse_and_validate(raw)
+    assert valid_df.count() == 1
+    assert quarantine_df.count() == 0
+
+
+def test_malformed_json_is_quarantined(spark):
+    raw = spark.createDataFrame([_kafka_row("{not valid json")], ["value", "timestamp"])
+    valid_df, quarantine_df = parse_and_validate(raw)
+    assert valid_df.count() == 0
+    assert quarantine_df.count() == 1
+
+
+def test_missing_required_field_is_quarantined(spark):
+    bad_event = dict(VALID_EVENT)
+    bad_event.pop("user_id")
+    raw = spark.createDataFrame([_kafka_row(bad_event)], ["value", "timestamp"])
+    valid_df, quarantine_df = parse_and_validate(raw)
+    assert valid_df.count() == 0
+    assert quarantine_df.count() == 1
+
+
+def test_unknown_event_type_is_quarantined(spark):
+    bad_event = dict(VALID_EVENT)
+    bad_event["event_type"] = "not_a_real_type"
+    raw = spark.createDataFrame([_kafka_row(bad_event)], ["value", "timestamp"])
+    valid_df, quarantine_df = parse_and_validate(raw)
+    assert valid_df.count() == 0
+    assert quarantine_df.count() == 1
+
+
+def test_mixed_batch_splits_correctly(spark):
+    bad = dict(VALID_EVENT)
+    bad["event_type"] = "bogus"
+    raw = spark.createDataFrame([_kafka_row(VALID_EVENT), _kafka_row(bad)], ["value", "timestamp"])
+    valid_df, quarantine_df = parse_and_validate(raw)
+    assert valid_df.count() == 1
+    assert quarantine_df.count() == 1`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>

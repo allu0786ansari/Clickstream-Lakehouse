@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: public
+    tables:
+      - name: raw_events
+        description: >
+          Silver-layer clickstream events, synced from Delta Lake by
+          spark_jobs/sync_silver_to_postgres.py (Phase 6).
+        columns:
+          - name: event_id
+            tests: [unique, not_null]

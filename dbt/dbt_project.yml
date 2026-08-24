@@ -1,0 +1,14 @@
+name: clickstream_lakehouse
+version: "1.0.0"
+config-version: 2
+
+profile: clickstream_lakehouse
+
+model-paths: ["models"]
+
+models:
+  clickstream_lakehouse:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

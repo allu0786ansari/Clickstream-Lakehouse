@@ -1,0 +1,586 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.fnav .upd{color:#EF9F27;font-weight:700;margin-left:3px}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Phase</div><div style="font-size:18px;font-weight:500">4 of 8</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">5 (2 updated)</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">New tests</div><div style="font-size:18px;font-weight:500">5</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Deliverable</div><div style="font-size:14px;font-weight:500;line-height:1.4">Real Bronze/Silver/Gold Delta tables — replacing Phase 3's _dev_preview parquet sinks</div></div>
+</div>
+
+<div class="info">Two files carry over from Phase 3 with real changes: <code style="font-family:var(--font-mono)">config.py</code> and <code style="font-family:var(--font-mono)">stream_ingest.py</code> — marked <span class="upd">● updated</span> in the file tab. The parsing/watermarking/quarantine logic built in Phase 3 doesn't change at all; only the sink changes, from temporary parquet to real Bronze Delta tables. That's the payoff of separating "parse correctly" from "where it lands" back in Phase 3.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">Bronze — real Delta tables (update config.py + stream_ingest.py)</div></div>
+  <p>Bronze is deliberately dumb: raw, append-only, unmodified except for the parsing/validation split Phase 3 already built. No dedup, no enrichment here — that's what gives you full historical replay if a downstream bug ever needs reprocessing from scratch.</p>
+  <code class="cmd">chmod +x spark_jobs/submit.sh
+./spark_jobs/submit.sh</code>
+  <code class="cmd">docker exec -it lakehouse-spark-master spark-submit \
+  --master spark://spark-master:7077 \
+  --packages io.delta:delta-spark_2.12:3.2.0 \
+  -c "
+spark.read.format('delta').load('/opt/lakehouse-data/bronze/valid').count()
+"</code>
+  <div class="info">The only real change from Phase 3 is the sink: <code style="font-family:var(--font-mono)">format('delta')</code> instead of <code style="font-family:var(--font-mono)">format('parquet')</code>, writing to <code style="font-family:var(--font-mono)">bronze_valid_path</code>/<code style="font-family:var(--font-mono)">bronze_quarantine_path</code> instead of <code style="font-family:var(--font-mono)">_dev_preview</code>. Delta gives you ACID writes and time-travel on top of the same parquet-on-disk format.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">spark_jobs/bronze_to_silver.py — dedup + enrich</div></div>
+  <p><code style="font-family:var(--font-mono)">dropDuplicatesWithinWatermark</code> is the key line here: it only needs to remember event_ids seen inside the watermark window, not the whole table's history, so the job's state stays bounded even running for weeks. Enrichment adds <code style="font-family:var(--font-mono)">event_date</code>/<code style="font-family:var(--font-mono)">event_hour</code> (for partitioning and Gold windowing) and a <code style="font-family:var(--font-mono)">revenue</code> column (price on purchases, 0 otherwise — makes Gold's aggregations a plain sum instead of a conditional).</p>
+  <code class="cmd">python -m spark_jobs.bronze_to_silver &
+sleep 20
+docker exec -it lakehouse-spark-master spark-submit --packages io.delta:delta-spark_2.12:3.2.0 -c "
+spark.read.format('delta').load('/opt/lakehouse-data/silver/events').show(5)
+"</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">spark_jobs/silver_to_gold.py — three windowed aggregates via foreachBatch + MERGE</div></div>
+  <p>Streaming aggregations re-emit an <i>updated</i> total for a window as more late data trickles in — a plain append would leave duplicate/stale rows for that same window. <code style="font-family:var(--font-mono)">upsert_to_delta()</code> uses <code style="font-family:var(--font-mono)">foreachBatch</code> + Delta's <code style="font-family:var(--font-mono)">MERGE</code> so each micro-batch replaces the row for its window instead of appending beside it — one current row per window, always.</p>
+  <div class="arch-box">gold_conversion_rate_hourly    — purchase_count / view_count, per 1hr window
+gold_active_shoppers_5min      — approx distinct user_id, per 5min window
+gold_cart_abandonment_hourly   — (add_to_cart - purchase) / add_to_cart, per 1hr window</div>
+  <code class="cmd">pytest tests/unit/test_medallion_transforms.py -v</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 4</div><div class="step-title">Run the full three-hop pipeline end-to-end</div></div>
+  <p>With the Phase 2 producer still feeding real traffic, run all three jobs together and watch data flow Bronze → Silver → Gold live.</p>
+  <code class="cmd"># terminal 1 — traffic
+python -m producer.run_producer --events-per-second 20
+
+# terminal 2 — ingestion (Phase 3, now writing Bronze Delta)
+./spark_jobs/submit.sh
+
+# terminal 3
+python -m spark_jobs.bronze_to_silver
+
+# terminal 4
+python -m spark_jobs.silver_to_gold</code>
+  <code class="cmd">docker exec -it lakehouse-spark-master spark-submit --packages io.delta:delta-spark_2.12:3.2.0 -c "
+spark.read.format('delta').load('/opt/lakehouse-data/gold/conversion_rate_hourly').show()
+"</code>
+  <div class="success">If you can watch the Gold conversion-rate table's row for the current hour actually update its <code style="font-family:var(--font-mono)">purchase_count</code> as new purchase events flow in — not a new duplicate row each time, the same row's value changing — the medallion architecture is genuinely working end-to-end. Commit, then move to Phase 5 (Airflow), which schedules these three jobs instead of you running them by hand in four terminals.</div>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Unit tests pass</td><td>pytest tests/unit/test_medallion_transforms.py -v</td><td>5 passed</td></tr>
+<tr><td>Bronze tables grow with live traffic</td><td>spark.read.format('delta').load(bronze_valid_path).count(), repeated</td><td>Count increases each time you check</td></tr>
+<tr><td>Silver has no duplicate event_ids</td><td>silver_df.groupBy('event_id').count().filter('count > 1')</td><td>Empty result</td></tr>
+<tr><td>Silver replay is idempotent</td><td>stop bronze_to_silver, restart it</td><td>No new duplicates appear in Silver after restart</td></tr>
+<tr><td>Gold conversion rate is a plausible percentage</td><td>select conversion_rate_pct from gold_conversion_rate_hourly</td><td>Value between 0 and 100 for every row</td></tr>
+<tr><td>Gold rows update in place, not duplicate</td><td>count rows for the current hour's window, before/after a new micro-batch</td><td>Row count for that window stays 1; only its values change</td></tr>
+</table>
+<div class="warn">The "rows update in place" check is the one worth actually doing by hand, not skimming past — it's exactly the bug MERGE is there to prevent, and it's invisible in a quick glance at the data (duplicate rows for the same window look fine until you sum them and get a number 3x too high).</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"spark_jobs/config.py",path:"clickstream-lakehouse\\spark_jobs\\config.py",updated:true,code:`"""
+spark_jobs/config.py
+──────────────────────
+Job-level tuning, sourced from environment variables so the same code
+runs unmodified locally today and under Airflow from Phase 5 onward.
+
+UPDATED in Phase 4: added Bronze/Silver/Gold Delta table paths,
+replacing the temporary _dev_preview parquet paths from Phase 3.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+
+def _int(name: str, default: int) -> int:
+    return int(os.environ.get(name, default))
+
+
+@dataclass(frozen=True)
+class StreamConfig:
+    kafka_bootstrap_servers: str = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "kafka:29092")
+    kafka_topic: str = os.environ.get("KAFKA_TOPIC", "ecommerce.clickstream")
+    watermark_delay: str = os.environ.get("WATERMARK_DELAY", "10 minutes")
+    shuffle_partitions: int = _int("SPARK_SHUFFLE_PARTITIONS", 4)
+    checkpoint_dir: str = os.environ.get("CHECKPOINT_DIR", "/opt/lakehouse-data/_checkpoints")
+
+    # Bronze — raw, append-only, full replay capability
+    bronze_valid_path: str = os.environ.get("BRONZE_VALID_PATH", "/opt/lakehouse-data/bronze/valid")
+    bronze_quarantine_path: str = os.environ.get("BRONZE_QUARANTINE_PATH", "/opt/lakehouse-data/bronze/quarantine")
+
+    # Silver — deduplicated, enriched
+    silver_path: str = os.environ.get("SILVER_PATH", "/opt/lakehouse-data/silver/events")
+
+    # Gold — windowed business aggregates
+    gold_conversion_path: str = os.environ.get("GOLD_CONVERSION_PATH", "/opt/lakehouse-data/gold/conversion_rate_hourly")
+    gold_active_shoppers_path: str = os.environ.get("GOLD_ACTIVE_SHOPPERS_PATH", "/opt/lakehouse-data/gold/active_shoppers_5min")
+    gold_cart_abandonment_path: str = os.environ.get("GOLD_CART_ABANDONMENT_PATH", "/opt/lakehouse-data/gold/cart_abandonment_hourly")
+
+
+CONFIG = StreamConfig()`},
+{name:"spark_jobs/stream_ingest.py",path:"clickstream-lakehouse\\spark_jobs\\stream_ingest.py",updated:true,code:`"""
+spark_jobs/stream_ingest.py
+────────────────────────────
+Phase 3's parsing/validation/watermarking logic, UNCHANGED. The only
+change in Phase 4 is the sink: Bronze Delta tables instead of the
+temporary _dev_preview parquet paths.
+"""
+from __future__ import annotations
+
+from pyspark.sql import SparkSession, DataFrame
+from pyspark.sql.functions import from_json, col, to_timestamp, current_timestamp
+from pyspark.sql.types import StructType
+
+from spark_jobs.config import CONFIG
+from spark_jobs.schema import CLICKSTREAM_EVENT_SCHEMA, VALID_EVENT_TYPES
+
+
+def build_spark_session(app_name: str = "clickstream-stream-ingest") -> SparkSession:
+    return (
+        SparkSession.builder
+        .appName(app_name)
+        .config("spark.sql.shuffle.partitions", CONFIG.shuffle_partitions)
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+
+
+def read_kafka_stream(spark: SparkSession) -> DataFrame:
+    return (
+        spark.readStream
+        .format("kafka")
+        .option("kafka.bootstrap.servers", CONFIG.kafka_bootstrap_servers)
+        .option("subscribe", CONFIG.kafka_topic)
+        .option("startingOffsets", "earliest")
+        .load()
+    )
+
+
+def parse_and_validate(raw: DataFrame, schema: StructType = CLICKSTREAM_EVENT_SCHEMA) -> tuple[DataFrame, DataFrame]:
+    """Unchanged from Phase 3 — three failure modes (unparseable JSON,
+    missing required field, unknown event_type) all routed to quarantine,
+    never silently dropped."""
+    parsed = (
+        raw.selectExpr("CAST(value AS STRING) AS json_str", "timestamp AS kafka_ingest_ts")
+        .withColumn("event", from_json(col("json_str"), schema))
+    )
+
+    is_parseable = col("event").isNotNull()
+    has_required_fields = (
+        col("event.event_id").isNotNull()
+        & col("event.user_id").isNotNull()
+        & col("event.event_timestamp").isNotNull()
+    )
+    has_valid_type = col("event.event_type").isin(*VALID_EVENT_TYPES)
+    is_valid = is_parseable & has_required_fields & has_valid_type
+
+    valid_df = (
+        parsed.filter(is_valid)
+        .select("event.*", "kafka_ingest_ts")
+        .withColumn("event_timestamp", to_timestamp(col("event_timestamp")))
+        .withWatermark("event_timestamp", CONFIG.watermark_delay)
+    )
+
+    quarantine_df = (
+        parsed.filter(~is_valid)
+        .select("json_str", "kafka_ingest_ts")
+        .withColumn("quarantined_at", current_timestamp())
+    )
+
+    return valid_df, quarantine_df
+
+
+def run() -> None:
+    spark = build_spark_session()
+    spark.sparkContext.setLogLevel("WARN")
+
+    raw = read_kafka_stream(spark)
+    valid_df, quarantine_df = parse_and_validate(raw)
+
+    # CHANGED (Phase 4): Delta Bronze tables instead of _dev_preview parquet.
+    valid_query = (
+        valid_df.writeStream
+        .format("delta")
+        .option("path", CONFIG.bronze_valid_path)
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/bronze_valid")
+        .outputMode("append")
+        .trigger(processingTime="10 seconds")
+        .start()
+    )
+
+    quarantine_query = (
+        quarantine_df.writeStream
+        .format("delta")
+        .option("path", CONFIG.bronze_quarantine_path)
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/bronze_quarantine")
+        .outputMode("append")
+        .trigger(processingTime="10 seconds")
+        .start()
+    )
+
+    valid_query.awaitTermination()
+    quarantine_query.awaitTermination()
+
+
+if __name__ == "__main__":
+    run()`},
+{name:"spark_jobs/bronze_to_silver.py",path:"clickstream-lakehouse\\spark_jobs\\bronze_to_silver.py",code:`"""
+spark_jobs/bronze_to_silver.py
+────────────────────────────────
+Phase 4b: reads the Bronze valid-events Delta table as a stream,
+deduplicates idempotently, and enriches with the derived columns the
+Gold layer needs.
+"""
+from __future__ import annotations
+
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql.functions import to_date, hour, col, when
+
+from spark_jobs.config import CONFIG
+
+
+def read_bronze_stream(spark: SparkSession) -> DataFrame:
+    return (
+        spark.readStream
+        .format("delta")
+        .load(CONFIG.bronze_valid_path)
+        .withWatermark("event_timestamp", CONFIG.watermark_delay)
+    )
+
+
+def enrich(df: DataFrame) -> DataFrame:
+    """Batch-safe half of the transform — unit tested directly. Adds
+    event_date/event_hour (partitioning + Gold windowing) and a revenue
+    column (price on purchases, 0 otherwise) so Gold's sums don't need
+    conditional logic."""
+    return (
+        df
+        .withColumn("event_date", to_date(col("event_timestamp")))
+        .withColumn("event_hour", hour(col("event_timestamp")))
+        .withColumn("revenue", when(col("event_type") == "purchase", col("price")).otherwise(0.0))
+    )
+
+
+def cleanse_and_enrich(bronze: DataFrame) -> DataFrame:
+    """dropDuplicatesWithinWatermark is streaming-only (it errors on a
+    static DataFrame) — it only needs to remember event_ids seen within
+    the watermark window, not the whole table's history, so state stays
+    bounded even on a job that runs for weeks. Verified end-to-end in
+    Day 4, not by a unit test, since the API requires a streaming context."""
+    deduped = bronze.dropDuplicatesWithinWatermark(["event_id"])
+    return enrich(deduped)
+
+
+def run() -> None:
+    spark = (
+        SparkSession.builder
+        .appName("clickstream-bronze-to-silver")
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+
+    bronze = read_bronze_stream(spark)
+    silver = cleanse_and_enrich(bronze)
+
+    query = (
+        silver.writeStream
+        .format("delta")
+        .outputMode("append")
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/silver")
+        .partitionBy("event_date")
+        .trigger(processingTime="15 seconds")
+        .start(CONFIG.silver_path)
+    )
+    query.awaitTermination()
+
+
+if __name__ == "__main__":
+    run()`},
+{name:"spark_jobs/silver_to_gold.py",path:"clickstream-lakehouse\\spark_jobs\\silver_to_gold.py",code:`"""
+spark_jobs/silver_to_gold.py
+────────────────────────────
+Phase 4c: three windowed business aggregates computed from the Silver
+stream, each upserted into its own Gold Delta table via foreachBatch +
+MERGE. MERGE (not append) matters: Structured Streaming re-emits an
+updated aggregate for a window as more data for it arrives, so a plain
+append would leave duplicate/stale rows for the same window instead of
+one current row per window.
+"""
+from __future__ import annotations
+
+from delta.tables import DeltaTable
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql.functions import window, count, when, col, approx_count_distinct, round as spark_round
+
+from spark_jobs.config import CONFIG
+
+
+def read_silver_stream(spark: SparkSession) -> DataFrame:
+    return (
+        spark.readStream
+        .format("delta")
+        .load(CONFIG.silver_path)
+        .withWatermark("event_timestamp", CONFIG.watermark_delay)
+    )
+
+
+def build_conversion_rate(silver: DataFrame) -> DataFrame:
+    return (
+        silver.groupBy(window(col("event_timestamp"), "1 hour"))
+        .agg(
+            count(when(col("event_type") == "view_item", True)).alias("view_count"),
+            count(when(col("event_type") == "purchase", True)).alias("purchase_count"),
+        )
+        .withColumn(
+            "conversion_rate_pct",
+            spark_round(
+                when(col("view_count") > 0, col("purchase_count") / col("view_count") * 100).otherwise(0.0), 2
+            ),
+        )
+        .select(
+            col("window.start").alias("window_start"),
+            col("window.end").alias("window_end"),
+            "view_count", "purchase_count", "conversion_rate_pct",
+        )
+    )
+
+
+def build_active_shoppers(silver: DataFrame) -> DataFrame:
+    return (
+        silver.groupBy(window(col("event_timestamp"), "5 minutes"))
+        .agg(approx_count_distinct("user_id").alias("active_shoppers"))
+        .select(
+            col("window.start").alias("window_start"),
+            col("window.end").alias("window_end"),
+            "active_shoppers",
+        )
+    )
+
+
+def build_cart_abandonment(silver: DataFrame) -> DataFrame:
+    return (
+        silver.groupBy(window(col("event_timestamp"), "1 hour"))
+        .agg(
+            count(when(col("event_type") == "add_to_cart", True)).alias("add_to_cart_count"),
+            count(when(col("event_type") == "purchase", True)).alias("purchase_count"),
+        )
+        .withColumn(
+            "abandonment_rate_pct",
+            spark_round(
+                when(
+                    col("add_to_cart_count") > 0,
+                    (col("add_to_cart_count") - col("purchase_count")) / col("add_to_cart_count") * 100,
+                ).otherwise(0.0),
+                2,
+            ),
+        )
+        .select(
+            col("window.start").alias("window_start"),
+            col("window.end").alias("window_end"),
+            "add_to_cart_count", "purchase_count", "abandonment_rate_pct",
+        )
+    )
+
+
+def upsert_to_delta(batch_df: DataFrame, batch_id: int, table_path: str, merge_keys: list[str]) -> None:
+    """Idempotent upsert: as Structured Streaming re-emits an updated
+    aggregate for a window, this replaces that window's row instead of
+    appending a duplicate. Creates the table on first write since
+    DeltaTable.forPath requires an existing table."""
+    spark = batch_df.sparkSession
+    if not DeltaTable.isDeltaTable(spark, table_path):
+        batch_df.write.format("delta").mode("overwrite").save(table_path)
+        return
+
+    target = DeltaTable.forPath(spark, table_path)
+    condition = " AND ".join(f"target.{k} = source.{k}" for k in merge_keys)
+    (
+        target.alias("target")
+        .merge(batch_df.alias("source"), condition)
+        .whenMatchedUpdateAll()
+        .whenNotMatchedInsertAll()
+        .execute()
+    )
+
+
+def run() -> None:
+    spark = (
+        SparkSession.builder
+        .appName("clickstream-silver-to-gold")
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+
+    silver = read_silver_stream(spark)
+
+    conversion_query = (
+        build_conversion_rate(silver).writeStream
+        .outputMode("update")
+        .foreachBatch(lambda df, bid: upsert_to_delta(df, bid, CONFIG.gold_conversion_path, ["window_start", "window_end"]))
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/gold_conversion")
+        .trigger(processingTime="30 seconds")
+        .start()
+    )
+
+    active_shoppers_query = (
+        build_active_shoppers(silver).writeStream
+        .outputMode("update")
+        .foreachBatch(lambda df, bid: upsert_to_delta(df, bid, CONFIG.gold_active_shoppers_path, ["window_start", "window_end"]))
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/gold_active_shoppers")
+        .trigger(processingTime="30 seconds")
+        .start()
+    )
+
+    cart_abandonment_query = (
+        build_cart_abandonment(silver).writeStream
+        .outputMode("update")
+        .foreachBatch(lambda df, bid: upsert_to_delta(df, bid, CONFIG.gold_cart_abandonment_path, ["window_start", "window_end"]))
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/gold_cart_abandonment")
+        .trigger(processingTime="30 seconds")
+        .start()
+    )
+
+    spark.streams.awaitAnyTermination()
+
+
+if __name__ == "__main__":
+    run()`},
+{name:"tests/unit/test_medallion_transforms.py",path:"clickstream-lakehouse\\tests\\unit\\test_medallion_transforms.py",code:`"""
+tests/unit/test_medallion_transforms.py
+─────────────────────────────────────────
+Phase 4 test suite. dropDuplicatesWithinWatermark is a streaming-only
+API (it errors on a static DataFrame), so dedup itself is verified via
+the end-to-end run in Day 4, not here. These tests cover the batch-safe
+parts: enrichment and the three Gold aggregation functions.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+
+import pytest
+from pyspark.sql import SparkSession
+
+from spark_jobs.bronze_to_silver import enrich
+from spark_jobs.silver_to_gold import build_conversion_rate, build_active_shoppers, build_cart_abandonment
+
+
+@pytest.fixture(scope="module")
+def spark():
+    session = SparkSession.builder.master("local[1]").appName("test-medallion").getOrCreate()
+    yield session
+    session.stop()
+
+
+def _row(event_type, user_id="u1", price=10.0, ts="2026-01-01T10:15:00"):
+    return {
+        "event_id": "e1", "event_type": event_type, "user_id": user_id,
+        "session_id": "s1", "product_id": "p1", "category": "toys",
+        "price": price, "event_timestamp": datetime.fromisoformat(ts), "is_late": False,
+    }
+
+
+def test_enrich_adds_expected_columns(spark):
+    df = spark.createDataFrame([_row("purchase")])
+    row = enrich(df).collect()[0]
+    assert row["event_date"] is not None
+    assert row["event_hour"] == 10
+    assert row["revenue"] == 10.0
+
+
+def test_enrich_revenue_zero_for_non_purchase(spark):
+    df = spark.createDataFrame([_row("view_item")])
+    assert enrich(df).collect()[0]["revenue"] == 0.0
+
+
+def test_conversion_rate_calculation(spark):
+    rows = [_row("view_item") for _ in range(8)] + [_row("purchase") for _ in range(2)]
+    df = spark.createDataFrame(rows)
+    result = build_conversion_rate(df).collect()[0]
+    assert result["view_count"] == 8
+    assert result["purchase_count"] == 2
+    assert result["conversion_rate_pct"] == 25.0
+
+
+def test_active_shoppers_counts_distinct_users(spark):
+    rows = [_row("view_item", user_id=f"u{i}") for i in range(5)] + [_row("view_item", user_id="u0")]
+    df = spark.createDataFrame(rows)
+    result = build_active_shoppers(df).collect()[0]
+    assert result["active_shoppers"] == 5
+
+
+def test_cart_abandonment_rate_calculation(spark):
+    rows = [_row("add_to_cart") for _ in range(10)] + [_row("purchase") for _ in range(4)]
+    df = spark.createDataFrame(rows)
+    result = build_cart_abandonment(df).collect()[0]
+    assert result["add_to_cart_count"] == 10
+    assert result["purchase_count"] == 4
+    assert result["abandonment_rate_pct"] == 60.0`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}${f.updated?' <span class=\"upd\">●</span>':''}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}${f.updated?' <span class=\"upd\">● updated from Phase 3</span>':''}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>

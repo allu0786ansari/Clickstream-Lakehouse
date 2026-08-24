@@ -1,0 +1,508 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Phase</div><div style="font-size:18px;font-weight:500">2 of 8</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">6</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">New tests</div><div style="font-size:18px;font-weight:500">6</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Deliverable</div><div style="font-size:14px;font-weight:500;line-height:1.4">Multi-threaded Kafka producer emitting weighted, funnel-shaped events with simulated late arrivals</div></div>
+</div>
+
+<div class="info">Phase 2 builds the thing Phase 3's Spark job will actually consume. Two decisions here matter more than the code volume: the <b>event-type mix is weighted</b> like a real funnel (mostly views, few purchases) instead of uniform random, and a <b>configurable fraction of events carry a timestamp in the past</b> — that's the late-arriving data Phase 3's <code style="font-family:var(--font-mono)">withWatermark()</code> logic exists to handle. If every event arrived in perfect order, watermarking would have nothing to prove.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">producer/schemas.py + producer/config.py — the event contract</div></div>
+  <p><code style="font-family:var(--font-mono)">ClickstreamEvent</code> is the contract every later phase (Spark, Delta, dbt) reads — get its fields right now, same principle as <code style="font-family:var(--font-mono)">AgentState</code> in a LangGraph build. All producer tuning (rate, late-event probability, thread count) lives in one config module sourced from env vars, so nothing downstream hardcodes a magic number.</p>
+  <code class="cmd">mkdir -p producer tests/unit
+touch producer/__init__.py tests/__init__.py tests/unit/__init__.py</code>
+  <code class="cmd">python -c "
+from producer.schemas import ClickstreamEvent
+e = ClickstreamEvent.new(event_type='view_item', user_id='u1', session_id='s1',
+                          product_id='p1', category='toys', price=19.99)
+print(e.to_json())
+"</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">producer/event_factory.py — weighted event mix + late-arrival simulation</div></div>
+  <p>Faker generates realistic-looking IDs; the weighting and session-pooling logic is what makes the stream look like real traffic instead of uniform noise. <code style="font-family:var(--font-mono)">SessionPool</code> reuses a fixed set of (user_id, session_id) pairs so events cluster by session — closer to reality, and it gives Phase 4's Silver-layer session enrichment something meaningful to group on.</p>
+  <div class="arch-box">view_item        65%
+add_to_cart      20%
+remove_from_cart  5%
+purchase         10%</div>
+  <code class="cmd">python -c "
+from producer.event_factory import SessionPool, generate_event
+pool = SessionPool(size=20)
+for _ in range(5):
+    print(generate_event(pool))
+"</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">producer/kafka_producer.py — Kafka wiring</div></div>
+  <p>All kafka-python specifics (serialization, partition key, retry/ack config) live in this one wrapper. Partitioning by <code style="font-family:var(--font-mono)">user_id</code> matters: it guarantees all of one user's events land on the same partition in order, which Phase 3's session-based dedup logic depends on.</p>
+  <code class="cmd">python -c "
+from producer.kafka_producer import ClickstreamProducer
+from producer.event_factory import SessionPool, generate_event
+
+producer = ClickstreamProducer()
+pool = SessionPool(size=5)
+for _ in range(10):
+    producer.send(generate_event(pool))
+producer.close()
+print('sent 10 events')
+"</code>
+  <div class="warn">If this hangs instead of completing, Kafka from Phase 1 probably isn't running — check with <code style="font-family:var(--font-mono)">docker compose ps</code> before assuming the producer code is broken.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 4</div><div class="step-title">producer/run_producer.py — multi-threaded runner + end-to-end verification</div></div>
+  <p>The entrypoint spins up N threads each generating events at a target combined rate, with a live counter every 5 seconds so you can see it's alive without needing a separate consumer running.</p>
+  <code class="cmd">python -m producer.run_producer --events-per-second 20 --duration 15</code>
+  <p>In a second terminal, confirm events are actually landing in the topic:</p>
+  <code class="cmd">docker exec lakehouse-kafka kafka-console-consumer --topic ecommerce.clickstream --bootstrap-server localhost:9092 --from-beginning --max-messages 5</code>
+  <code class="cmd">pytest tests/unit/test_event_factory.py -v</code>
+  <div class="success">Once the 6 unit tests pass and you can see real JSON events flowing through the console consumer — including some with <code style="font-family:var(--font-mono)">"is_late": true</code> — Phase 2 is done. Commit before moving to Phase 3's Spark Structured Streaming job.</div>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Unit tests pass</td><td>pytest tests/unit/test_event_factory.py -v</td><td>6 passed</td></tr>
+<tr><td>Producer runs cleanly for a fixed duration</td><td>python -m producer.run_producer --events-per-second 20 --duration 15</td><td>Exits after 15s, logs "total events sent: ~300"</td></tr>
+<tr><td>Events land in the topic</td><td>kafka-console-consumer --max-messages 5</td><td>5 valid JSON events printed</td></tr>
+<tr><td>All required fields present</td><td>inspect a sample message</td><td>event_id, event_type, user_id, session_id, product_id, category, price, event_timestamp, is_late all present</td></tr>
+<tr><td>Event-type mix looks funnel-shaped</td><td>sample ~200 messages, count event_type</td><td>view_item clearly the largest share, purchase clearly the smallest</td></tr>
+<tr><td>Late events present but rare</td><td>grep "is_late": true in a sample</td><td>roughly 5% of messages, not 0% and not a majority</td></tr>
+</table>
+<div class="warn">"Roughly 5%" is deliberately fuzzy — don't write a test asserting an exact percentage on a random sample; assert it's within a wide band (e.g. 1–15% on a few hundred messages). A flaky test that fails 1 run in 20 because of sampling noise is worse than no test.</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"producer/schemas.py",path:"clickstream-lakehouse\\producer\\schemas.py",code:`"""
+producer/schemas.py
+────────────────────
+Event schema for the clickstream lakehouse. This is the contract every
+downstream stage (Kafka, Spark, Delta) assumes — keep it here, in one
+place, so a field change is a one-file edit, not a hunt across the repo.
+"""
+from __future__ import annotations
+
+import json
+import uuid
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
+from typing import Optional
+
+EVENT_TYPES = ("view_item", "add_to_cart", "purchase", "remove_from_cart")
+
+
+@dataclass
+class ClickstreamEvent:
+    event_id: str
+    event_type: str
+    user_id: str
+    session_id: str
+    product_id: str
+    category: str
+    price: float
+    event_timestamp: str          # ISO8601 — when the event actually happened
+    is_late: bool = False         # True if event_timestamp was intentionally backdated
+
+    @staticmethod
+    def new(
+        event_type: str,
+        user_id: str,
+        session_id: str,
+        product_id: str,
+        category: str,
+        price: float,
+        event_timestamp: Optional[datetime] = None,
+        is_late: bool = False,
+    ) -> "ClickstreamEvent":
+        if event_type not in EVENT_TYPES:
+            raise ValueError(f"Unknown event_type: {event_type!r}, must be one of {EVENT_TYPES}")
+        ts = event_timestamp or datetime.now(timezone.utc)
+        return ClickstreamEvent(
+            event_id=str(uuid.uuid4()),
+            event_type=event_type,
+            user_id=user_id,
+            session_id=session_id,
+            product_id=product_id,
+            category=category,
+            price=round(price, 2),
+            event_timestamp=ts.isoformat(),
+            is_late=is_late,
+        )
+
+    def to_json(self) -> bytes:
+        return json.dumps(asdict(self)).encode("utf-8")`},
+{name:"producer/config.py",path:"clickstream-lakehouse\\producer\\config.py",code:`"""
+producer/config.py
+────────────────────
+All producer tuning knobs live here, sourced from environment variables
+with sane local-dev defaults. Nothing in event_factory.py, kafka_producer.py,
+or run_producer.py should hardcode a value that belongs here.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+
+def _float(name: str, default: float) -> float:
+    return float(os.environ.get(name, default))
+
+
+def _int(name: str, default: int) -> int:
+    return int(os.environ.get(name, default))
+
+
+@dataclass(frozen=True)
+class ProducerConfig:
+    bootstrap_servers: str = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
+    topic: str = os.environ.get("KAFKA_TOPIC", "ecommerce.clickstream")
+    events_per_second: float = _float("EVENTS_PER_SECOND", 5.0)
+    late_event_probability: float = _float("LATE_EVENT_PROBABILITY", 0.05)
+    late_event_max_delay_seconds: int = _int("LATE_EVENT_MAX_DELAY_SECONDS", 600)
+    num_producer_threads: int = _int("NUM_PRODUCER_THREADS", 2)
+
+
+CONFIG = ProducerConfig()`},
+{name:"producer/event_factory.py",path:"clickstream-lakehouse\\producer\\event_factory.py",code:`"""
+producer/event_factory.py
+────────────────────────────
+Generates realistic-shaped clickstream events with Faker. Event-type mix
+is weighted to look like a real funnel (lots of views, few purchases), and
+a configurable fraction of events are stamped with a timestamp in the past
+to simulate late-arriving data for Phase 3's watermarking logic.
+"""
+from __future__ import annotations
+
+import random
+from datetime import datetime, timedelta, timezone
+
+from faker import Faker
+
+from producer.config import CONFIG
+from producer.schemas import ClickstreamEvent
+
+fake = Faker()
+
+# Funnel-shaped distribution: most traffic is browsing, few purchases.
+EVENT_TYPE_WEIGHTS = {
+    "view_item": 0.65,
+    "add_to_cart": 0.20,
+    "remove_from_cart": 0.05,
+    "purchase": 0.10,
+}
+
+PRODUCT_CATALOG_SIZE = 500
+CATEGORIES = ["electronics", "apparel", "home", "beauty", "sports", "toys", "books"]
+
+
+class SessionPool:
+    """Keeps a rolling pool of (user_id, session_id) pairs so events from
+    the same session cluster together, instead of every event belonging
+    to a brand-new random user — closer to how real traffic behaves, and
+    gives Phase 4's Silver-layer enrichment something to group sessions on."""
+
+    def __init__(self, size: int = 200):
+        self._sessions = [(str(fake.uuid4()), str(fake.uuid4())) for _ in range(size)]
+
+    def pick(self) -> tuple[str, str]:
+        return random.choice(self._sessions)
+
+
+def _pick_event_type() -> str:
+    types, weights = zip(*EVENT_TYPE_WEIGHTS.items())
+    return random.choices(types, weights=weights, k=1)[0]
+
+
+def _maybe_late_timestamp() -> tuple[datetime, bool]:
+    now = datetime.now(timezone.utc)
+    if random.random() < CONFIG.late_event_probability:
+        delay = random.randint(1, CONFIG.late_event_max_delay_seconds)
+        return now - timedelta(seconds=delay), True
+    return now, False
+
+
+def generate_event(session_pool: SessionPool) -> ClickstreamEvent:
+    user_id, session_id = session_pool.pick()
+    event_timestamp, is_late = _maybe_late_timestamp()
+    return ClickstreamEvent.new(
+        event_type=_pick_event_type(),
+        user_id=user_id,
+        session_id=session_id,
+        product_id=f"prod-{random.randint(1, PRODUCT_CATALOG_SIZE)}",
+        category=random.choice(CATEGORIES),
+        price=round(random.uniform(4.99, 499.99), 2),
+        event_timestamp=event_timestamp,
+        is_late=is_late,
+    )`},
+{name:"producer/kafka_producer.py",path:"clickstream-lakehouse\\producer\\kafka_producer.py",code:`"""
+producer/kafka_producer.py
+──────────────────────────────
+Thin wrapper around kafka-python's KafkaProducer. Every Kafka-specific
+detail (serialization, partition key, retry/ack config) lives here so
+the rest of the producer code never touches the kafka-python API directly.
+"""
+from __future__ import annotations
+
+import logging
+
+from kafka import KafkaProducer
+from kafka.errors import KafkaError
+
+from producer.config import CONFIG
+from producer.schemas import ClickstreamEvent
+
+log = logging.getLogger(__name__)
+
+
+class ClickstreamProducer:
+    def __init__(self):
+        self._producer = KafkaProducer(
+            bootstrap_servers=CONFIG.bootstrap_servers,
+            value_serializer=lambda payload: payload,   # already JSON bytes, see send()
+            key_serializer=lambda k: k.encode("utf-8") if k else None,
+            acks="all",
+            retries=5,
+            linger_ms=20,
+        )
+
+    def send(self, event: ClickstreamEvent) -> None:
+        # Keying by user_id guarantees one user's events land on the same
+        # partition in order — Phase 3's session-aware dedup depends on this.
+        try:
+            future = self._producer.send(
+                CONFIG.topic,
+                key=event.user_id,
+                value=event.to_json(),
+            )
+            future.add_errback(self._on_error)
+        except KafkaError:
+            log.exception("Failed to enqueue event %s", event.event_id)
+
+    @staticmethod
+    def _on_error(exc: Exception) -> None:
+        log.error("Kafka send failed: %s", exc)
+
+    def flush(self) -> None:
+        self._producer.flush()
+
+    def close(self) -> None:
+        self._producer.flush()
+        self._producer.close()`},
+{name:"producer/run_producer.py",path:"clickstream-lakehouse\\producer\\run_producer.py",code:`"""
+producer/run_producer.py
+────────────────────────────
+Entrypoint: spins up N threads, each generating events at a share of the
+target combined rate, pushing them to Kafka until --duration seconds
+elapse (or forever if not set). Logs a running count every 5 seconds.
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import threading
+import time
+
+from producer.config import CONFIG
+from producer.event_factory import SessionPool, generate_event
+from producer.kafka_producer import ClickstreamProducer
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("run_producer")
+
+_stop = threading.Event()
+_sent_count = 0
+_count_lock = threading.Lock()
+
+
+def _worker(events_per_second: float, session_pool: SessionPool, producer: ClickstreamProducer):
+    global _sent_count
+    delay = 1.0 / events_per_second if events_per_second > 0 else 0
+    while not _stop.is_set():
+        event = generate_event(session_pool)
+        producer.send(event)
+        with _count_lock:
+            _sent_count += 1
+        if delay:
+            time.sleep(delay)
+
+
+def _reporter():
+    last = 0
+    while not _stop.is_set():
+        time.sleep(5)
+        with _count_lock:
+            current = _sent_count
+        log.info("events sent: %d (+%d in last 5s)", current, current - last)
+        last = current
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Clickstream event producer")
+    parser.add_argument("--events-per-second", type=float, default=CONFIG.events_per_second)
+    parser.add_argument("--duration", type=float, default=None, help="seconds to run; omit to run forever")
+    parser.add_argument("--threads", type=int, default=CONFIG.num_producer_threads)
+    args = parser.parse_args()
+
+    per_thread_rate = args.events_per_second / args.threads
+    session_pool = SessionPool()
+    producer = ClickstreamProducer()
+
+    threads = [
+        threading.Thread(target=_worker, args=(per_thread_rate, session_pool, producer), daemon=True)
+        for _ in range(args.threads)
+    ]
+    reporter = threading.Thread(target=_reporter, daemon=True)
+
+    log.info(
+        "starting producer: %.1f events/sec across %d threads -> topic %r",
+        args.events_per_second, args.threads, CONFIG.topic,
+    )
+    for t in threads:
+        t.start()
+    reporter.start()
+
+    try:
+        if args.duration:
+            time.sleep(args.duration)
+        else:
+            while True:
+                time.sleep(1)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        _stop.set()
+        for t in threads:
+            t.join(timeout=2)
+        producer.close()
+        log.info("stopped. total events sent: %d", _sent_count)
+
+
+if __name__ == "__main__":
+    main()`},
+{name:"tests/unit/test_event_factory.py",path:"clickstream-lakehouse\\tests\\unit\\test_event_factory.py",code:`"""
+tests/unit/test_event_factory.py
+────────────────────────────────
+Phase 2 test suite — event schema and factory behave as documented.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+import pytest
+
+from producer.event_factory import SessionPool, generate_event, EVENT_TYPE_WEIGHTS
+from producer.schemas import ClickstreamEvent, EVENT_TYPES
+
+
+def test_generate_event_has_valid_event_type():
+    pool = SessionPool(size=10)
+    event = generate_event(pool)
+    assert event.event_type in EVENT_TYPES
+
+
+def test_generate_event_json_round_trips():
+    pool = SessionPool(size=10)
+    event = generate_event(pool)
+    payload = json.loads(event.to_json())
+    assert payload["event_id"] == event.event_id
+    assert payload["price"] == event.price
+
+
+def test_session_pool_reuses_sessions():
+    pool = SessionPool(size=5)
+    picks = {pool.pick() for _ in range(200)}
+    # with only 5 sessions in the pool, 200 draws must repeat
+    assert len(picks) <= 5
+
+
+def test_event_type_weights_sum_to_one():
+    assert pytest.approx(sum(EVENT_TYPE_WEIGHTS.values()), rel=1e-6) == 1.0
+
+
+def test_clickstream_event_new_rejects_unknown_type():
+    with pytest.raises(ValueError):
+        ClickstreamEvent.new(
+            event_type="not_a_real_type",
+            user_id="u1", session_id="s1", product_id="p1",
+            category="toys", price=9.99,
+        )
+
+
+def test_late_event_flag_is_stored():
+    ts = datetime.now(timezone.utc)
+    event = ClickstreamEvent.new(
+        event_type="view_item", user_id="u1", session_id="s1",
+        product_id="p1", category="toys", price=9.99,
+        event_timestamp=ts, is_late=True,
+    )
+    assert event.is_late is True`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>

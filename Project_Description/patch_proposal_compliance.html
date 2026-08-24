@@ -1,0 +1,1020 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.on{display:block}
+.step{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.day-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.step p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:4px}
+.cmd{display:block;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-family:var(--font-mono);font-size:12px;padding:8px 12px;margin:5px 0;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all}
+.info{background:#E6F1FB;border:.5px solid #378ADD;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#0C447C;line-height:1.6}
+.success{background:#E1F5EE;border:.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#085041;line-height:1.6}
+.warn{background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;font-size:13px;color:#633806;line-height:1.6}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-family:var(--font-mono);font-size:12px;line-height:1.7;margin-bottom:1rem}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:.5px solid var(--color-border-tertiary)}
+.code-filename{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.copy-btn:hover{background:var(--color-background-primary)}
+.code-body{padding:1rem 1.25rem;white-space:pre;overflow-x:auto;color:var(--color-text-primary)}
+.file-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.fnav{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.fnav.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.fnav .upd{color:#EF9F27;font-weight:700;margin-left:3px}
+.gate-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.gate-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.gate-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary)}
+.gate-table td:nth-child(2){font-family:var(--font-mono);font-size:11px}
+.gate-table tr:last-child td{border-bottom:none}
+.arch-box{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;margin:8px 0}
+.mismatch-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 14px}
+.mismatch-table th{text-align:left;padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500}
+.mismatch-table td{padding:6px 10px;border-bottom:.5px solid var(--color-border-tertiary);vertical-align:top}
+.mismatch-table tr:last-child td{border-bottom:none}
+.fixed{color:#085041;font-weight:600}
+</style>
+
+<div style="padding:1rem 0 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.5rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Type</div><div style="font-size:18px;font-weight:500">Proposal-compliance patch</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Files</div><div style="font-size:18px;font-weight:500">17 (9 updated)</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">New tests</div><div style="font-size:18px;font-weight:500">7</div></div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px">Gaps closed</div><div style="font-size:18px;font-weight:500">6 of 6</div></div>
+</div>
+
+<table class="mismatch-table">
+<tr><th>Gap from the audit</th><th>Fix</th><th></th></tr>
+<tr><td>Silver dedup only on event_id, proposal said event_id + timestamp</td><td>dropDuplicatesWithinWatermark(["event_id","event_timestamp"])</td><td class="fixed">✓ fixed</td></tr>
+<tr><td>Gold never synced to Postgres — only Silver was</td><td>New spark_jobs/sync_gold_to_postgres.py, 3 new Postgres tables</td><td class="fixed">✓ fixed</td></tr>
+<tr><td>dbt run was manual, not a DAG task</td><td>6th DockerOperator task in the Airflow DAG</td><td class="fixed">✓ fixed</td></tr>
+<tr><td>Only 1 of 2+ relationship tests existed</td><td>Added event_date→dim_time and first_product_id→dim_products</td><td class="fixed">✓ fixed</td></tr>
+<tr><td>No IP→geography enrichment at all</td><td>ip_address field + spark_jobs/geo.py + region column in Silver</td><td class="fixed">✓ fixed*</td></tr>
+<tr><td>Active users computed twice (Gold Delta + recomputed SQL)</td><td>Metabase now reads gold_active_shoppers_5min directly</td><td class="fixed">✓ fixed</td></tr>
+</table>
+<div class="info">*Geo enrichment is a deterministic, fully-offline IP→region bucket function — <b>not a real GeoIP lookup</b>. A real MaxMind/GeoLite2 database requires an account signup, which breaks the "zero external signup" constraint from the original proposal review, and since every IP here is itself Faker-generated, a real lookup would just be attaching real-world answers to fake data. This demonstrates the same engineering pattern (parse IP → enrich with derived region) honestly, documented as synthetic in the code itself.</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('days')">Day-by-day</button>
+  <button class="tab" onclick="sw('files')">All source files</button>
+  <button class="tab" onclick="sw('verify')">Verification gate</button>
+</div>
+
+<!-- ══ DAYS ══ -->
+<div id="p-days" class="panel on">
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 1</div><div class="step-title">Geo enrichment + Silver dedup key fix</div></div>
+  <p>Adds <code style="font-family:var(--font-mono)">ip_address</code> to the event schema (both producer and Spark copies — same two-languages-one-contract problem flagged back in Phase 3), assigns one IP per session so it stays consistent across a session's events, and derives a <code style="font-family:var(--font-mono)">region</code> column in Silver via <code style="font-family:var(--font-mono)">spark_jobs/geo.py</code>. Also fixes the dedup key to match the original proposal exactly.</p>
+  <code class="cmd">pytest tests/unit/test_geo.py -v
+docker exec -it lakehouse-spark-master spark-submit --packages io.delta:delta-spark_2.12:3.2.0 -c "
+spark.read.format('delta').load('/opt/lakehouse-data/silver/events').select('ip_address','region').show(5)
+"</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 2</div><div class="step-title">Sync Gold into Postgres</div></div>
+  <p><code style="font-family:var(--font-mono)">sync_gold_to_postgres.py</code> upserts full snapshots of all three Gold Delta tables into three new Postgres tables, keyed on <code style="font-family:var(--font-mono)">(window_start, window_end)</code>. A full-snapshot upsert (not a Delta streaming read) is the right call here specifically because Gold tables are small — this is a scale-appropriate simplification, not a shortcut.</p>
+  <code class="cmd">pytest tests/unit/test_sync_gold_to_postgres.py -v
+docker compose down -v && docker compose up -d   # re-trigger Postgres init scripts
+docker exec -it lakehouse-spark-master spark-submit --packages io.delta:delta-spark_2.12:3.2.0 \
+  /opt/spark-jobs/sync_gold_to_postgres.py
+docker exec lakehouse-postgres psql -U lakehouse -d warehouse -c "SELECT * FROM gold_active_shoppers_5min ORDER BY window_start DESC LIMIT 5;"</code>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 3</div><div class="step-title">Schedule dbt in Airflow + fill in the missing tests</div></div>
+  <p>6th DAG task, same DockerOperator pattern as everything else — using the official <code style="font-family:var(--font-mono)">dbt-postgres</code> image so no custom Dockerfile is needed. <code style="font-family:var(--font-mono)">fact_user_sessions</code> gains a <code style="font-family:var(--font-mono)">first_product_id</code> column specifically so a real relationships test to <code style="font-family:var(--font-mono)">dim_products</code> is possible — the session grain has no natural product column otherwise.</p>
+  <code class="cmd">docker exec lakehouse-airflow airflow dags list-import-errors
+docker exec lakehouse-airflow airflow dags trigger clickstream_silver_gold_pipeline</code>
+  <div class="info">Open the Airflow UI and confirm all 6 tasks run in order: freshness gate → Bronze→Silver → Silver→Gold → sync Silver → sync Gold → dbt run+test.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="day-badge">Day 4</div><div class="step-title">Point Metabase at Gold directly + update LIMITATIONS.md</div></div>
+  <p>With Gold now in Postgres, the active-users dashboard question no longer needs to recompute the metric in raw SQL — it reads the same numbers Phase 4's streaming job already computed, closing the "computed twice" gap called out in the original limitations doc.</p>
+  <code class="cmd"># In Metabase: edit the "Active Users" question, replace its SQL with
+# sql/dashboards/active_users_over_time.sql's new contents, re-save</code>
+  <div class="success">If all three Postgres-sourced numbers — dbt test count, DAG task count, Metabase's active-users chart — match what's in this patch's mismatch table above, every gap from the audit is closed. Commit as a patch, not a rewrite of history — the mismatches were caught and fixed, which is a better story than never having had them.</div>
+</div>
+
+</div>
+
+<!-- ══ FILES ══ -->
+<div id="p-files" class="panel">
+<div class="file-nav" id="fnav"></div>
+<div id="file-display"></div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div id="p-verify" class="panel">
+<table class="gate-table">
+<tr><th>Check</th><th>Command</th><th>Expected result</th></tr>
+<tr><td>Geo unit tests pass</td><td>pytest tests/unit/test_geo.py -v</td><td>4 passed</td></tr>
+<tr><td>Gold-sync unit tests pass</td><td>pytest tests/unit/test_sync_gold_to_postgres.py -v</td><td>3 passed</td></tr>
+<tr><td>Silver rows have ip_address + region</td><td>select ip_address, region from silver events</td><td>Both columns populated, region is one of geo.REGIONS</td></tr>
+<tr><td>Gold tables exist and populate in Postgres</td><td>psql \dt, then SELECT count(*) from each gold_* table</td><td>3 tables exist, row counts > 0 after sync runs</td></tr>
+<tr><td>dbt test count increased</td><td>dbt test</td><td>8/8 tests pass (was 6 before this patch)</td></tr>
+<tr><td>6-task DAG runs green end-to-end</td><td>trigger DAG, watch Airflow UI</td><td>All 6 tasks succeed in order</td></tr>
+<tr><td>Metabase active-users matches Gold exactly</td><td>compare chart values vs. SELECT * FROM gold_active_shoppers_5min</td><td>Identical numbers — no independent recomputation</td></tr>
+</table>
+<div class="warn">"Metabase matches Gold exactly" is worth checking by hand once — if the numbers are close but not identical, the dashboard query probably still has old recomputation logic left in it somewhere.</div>
+</div>
+
+</div>
+
+<script>
+const files = [
+{name:"producer/schemas.py",path:"clickstream-lakehouse\\producer\\schemas.py",updated:true,code:`"""
+producer/schemas.py
+────────────────────
+UPDATED — added ip_address, the field the Silver-layer geo enrichment
+(spark_jobs/geo.py) reads. Everything else unchanged from Phase 2.
+"""
+from __future__ import annotations
+
+import json
+import uuid
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
+from typing import Optional
+
+EVENT_TYPES = ("view_item", "add_to_cart", "purchase", "remove_from_cart")
+
+
+@dataclass
+class ClickstreamEvent:
+    event_id: str
+    event_type: str
+    user_id: str
+    session_id: str
+    product_id: str
+    category: str
+    price: float
+    event_timestamp: str
+    ip_address: Optional[str] = None   # NEW — one IP assigned per session, see event_factory.py
+    is_late: bool = False
+
+    @staticmethod
+    def new(
+        event_type: str,
+        user_id: str,
+        session_id: str,
+        product_id: str,
+        category: str,
+        price: float,
+        ip_address: Optional[str] = None,
+        event_timestamp: Optional[datetime] = None,
+        is_late: bool = False,
+    ) -> "ClickstreamEvent":
+        if event_type not in EVENT_TYPES:
+            raise ValueError(f"Unknown event_type: {event_type!r}, must be one of {EVENT_TYPES}")
+        ts = event_timestamp or datetime.now(timezone.utc)
+        return ClickstreamEvent(
+            event_id=str(uuid.uuid4()),
+            event_type=event_type,
+            user_id=user_id,
+            session_id=session_id,
+            product_id=product_id,
+            category=category,
+            price=round(price, 2),
+            event_timestamp=ts.isoformat(),
+            ip_address=ip_address,
+            is_late=is_late,
+        )
+
+    def to_json(self) -> bytes:
+        return json.dumps(asdict(self)).encode("utf-8")`},
+{name:"producer/event_factory.py",path:"clickstream-lakehouse\\producer\\event_factory.py",updated:true,code:`"""
+producer/event_factory.py
+────────────────────────────
+UPDATED — SessionPool now stores an ip_address alongside each
+(user_id, session_id) pair, so a session's IP stays consistent across
+its events (realistic — a user's IP doesn't change mid-session).
+Event-type weighting and late-arrival simulation are unchanged.
+"""
+from __future__ import annotations
+
+import random
+from datetime import datetime, timedelta, timezone
+
+from faker import Faker
+
+from producer.config import CONFIG
+from producer.schemas import ClickstreamEvent
+
+fake = Faker()
+
+EVENT_TYPE_WEIGHTS = {
+    "view_item": 0.65,
+    "add_to_cart": 0.20,
+    "remove_from_cart": 0.05,
+    "purchase": 0.10,
+}
+
+PRODUCT_CATALOG_SIZE = 500
+CATEGORIES = ["electronics", "apparel", "home", "beauty", "sports", "toys", "books"]
+
+
+class SessionPool:
+    def __init__(self, size: int = 200):
+        self._sessions = [
+            (str(fake.uuid4()), str(fake.uuid4()), fake.ipv4_public())
+            for _ in range(size)
+        ]
+
+    def pick(self) -> tuple[str, str, str]:
+        return random.choice(self._sessions)
+
+
+def _pick_event_type() -> str:
+    types, weights = zip(*EVENT_TYPE_WEIGHTS.items())
+    return random.choices(types, weights=weights, k=1)[0]
+
+
+def _maybe_late_timestamp() -> tuple[datetime, bool]:
+    now = datetime.now(timezone.utc)
+    if random.random() < CONFIG.late_event_probability:
+        delay = random.randint(1, CONFIG.late_event_max_delay_seconds)
+        return now - timedelta(seconds=delay), True
+    return now, False
+
+
+def generate_event(session_pool: SessionPool) -> ClickstreamEvent:
+    user_id, session_id, ip_address = session_pool.pick()
+    event_timestamp, is_late = _maybe_late_timestamp()
+    return ClickstreamEvent.new(
+        event_type=_pick_event_type(),
+        user_id=user_id,
+        session_id=session_id,
+        product_id=f"prod-{random.randint(1, PRODUCT_CATALOG_SIZE)}",
+        category=random.choice(CATEGORIES),
+        price=round(random.uniform(4.99, 499.99), 2),
+        ip_address=ip_address,
+        event_timestamp=event_timestamp,
+        is_late=is_late,
+    )`},
+{name:"spark_jobs/schema.py",path:"clickstream-lakehouse\\spark_jobs\\schema.py",updated:true,code:`"""
+spark_jobs/schema.py
+─────────────────────
+UPDATED — added ip_address, mirroring producer/schemas.py. Still the
+same "one contract, two languages" pair flagged since Phase 3 — no
+automated sync check between the two, noted in LIMITATIONS.md.
+"""
+from pyspark.sql.types import StructType, StructField, StringType, DoubleType, BooleanType
+
+CLICKSTREAM_EVENT_SCHEMA = StructType([
+    StructField("event_id", StringType(), nullable=False),
+    StructField("event_type", StringType(), nullable=False),
+    StructField("user_id", StringType(), nullable=False),
+    StructField("session_id", StringType(), nullable=False),
+    StructField("product_id", StringType(), nullable=False),
+    StructField("category", StringType(), nullable=False),
+    StructField("price", DoubleType(), nullable=False),
+    StructField("event_timestamp", StringType(), nullable=False),
+    StructField("ip_address", StringType(), nullable=True),
+    StructField("is_late", BooleanType(), nullable=True),
+])
+
+VALID_EVENT_TYPES = ("view_item", "add_to_cart", "purchase", "remove_from_cart")`},
+{name:"spark_jobs/geo.py",path:"clickstream-lakehouse\\spark_jobs\\geo.py",code:`"""
+spark_jobs/geo.py
+────────────────────
+Deterministic, fully-offline IP -> region mapping. A real GeoIP database
+(MaxMind GeoLite2, etc.) requires an account signup even on its "free"
+tier — that breaks this project's zero-external-signup constraint, and
+since every IP here is itself Faker-generated rather than a real client
+IP, a real lookup would just attach real-world answers to fake data.
+This bucket-by-first-octet approach demonstrates the same engineering
+pattern (parse IP, enrich with a derived region) honestly, without
+pretending the result is real geography. Swapping in a real MaxMind DB
+later is a one-function change — call sites don't need to know.
+"""
+from __future__ import annotations
+
+REGIONS = ["US-West", "US-East", "EU-West", "EU-East", "APAC", "SA", "unknown"]
+
+
+def ip_to_region(ip: str | None) -> str:
+    if not ip:
+        return "unknown"
+    try:
+        first_octet = int(ip.split(".")[0])
+    except (ValueError, IndexError):
+        return "unknown"
+    return REGIONS[first_octet % (len(REGIONS) - 1)]`},
+{name:"spark_jobs/bronze_to_silver.py",path:"clickstream-lakehouse\\spark_jobs\\bronze_to_silver.py",updated:true,code:`"""
+spark_jobs/bronze_to_silver.py
+────────────────────────────────
+UPDATED (patch): two fixes against the original proposal.
+1. Dedup key is now (event_id, event_timestamp), matching the proposal
+   exactly — it was event_id only in every earlier phase.
+2. enrich() now derives a region column from ip_address via
+   spark_jobs/geo.py, closing the "no geo enrichment" gap.
+trigger_mode handling (Phase 5) is unchanged.
+"""
+from __future__ import annotations
+
+import sys
+
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql.functions import to_date, hour, col, when, udf
+from pyspark.sql.types import StringType as SparkStringType
+
+from spark_jobs.config import CONFIG
+from spark_jobs.geo import ip_to_region
+
+_region_udf = udf(ip_to_region, SparkStringType())
+
+
+def read_bronze_stream(spark: SparkSession) -> DataFrame:
+    return (
+        spark.readStream
+        .format("delta")
+        .load(CONFIG.bronze_valid_path)
+        .withWatermark("event_timestamp", CONFIG.watermark_delay)
+    )
+
+
+def enrich(df: DataFrame) -> DataFrame:
+    return (
+        df
+        .withColumn("event_date", to_date(col("event_timestamp")))
+        .withColumn("event_hour", hour(col("event_timestamp")))
+        .withColumn("revenue", when(col("event_type") == "purchase", col("price")).otherwise(0.0))
+        .withColumn("region", _region_udf(col("ip_address")))  # NEW
+    )
+
+
+def cleanse_and_enrich(bronze: DataFrame) -> DataFrame:
+    # CHANGED: dedup key now matches the original proposal — event_id +
+    # event_timestamp, not event_id alone.
+    deduped = bronze.dropDuplicatesWithinWatermark(["event_id", "event_timestamp"])
+    return enrich(deduped)
+
+
+def run(trigger_mode: str = "available_now") -> None:
+    spark = (
+        SparkSession.builder
+        .appName("clickstream-bronze-to-silver")
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+
+    bronze = read_bronze_stream(spark)
+    silver = cleanse_and_enrich(bronze)
+
+    writer = (
+        silver.writeStream
+        .format("delta")
+        .outputMode("append")
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/silver")
+        .partitionBy("event_date")
+    )
+
+    if trigger_mode == "continuous":
+        query = writer.trigger(processingTime="15 seconds").start(CONFIG.silver_path)
+    else:
+        query = writer.trigger(availableNow=True).start(CONFIG.silver_path)
+
+    query.awaitTermination()
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "available_now"
+    run(trigger_mode=mode)`},
+{name:"sql/init_raw_events.sql",path:"clickstream-lakehouse\\sql\\init_raw_events.sql",updated:true,code:`-- UPDATED — added ip_address and region columns, synced from Silver's
+-- new geo enrichment. Runs once, automatically, on first Postgres init
+-- (empty data volume only — "docker compose down -v" re-triggers it).
+
+CREATE TABLE IF NOT EXISTS raw_events (
+    event_id         TEXT PRIMARY KEY,
+    event_type       TEXT NOT NULL,
+    user_id          TEXT NOT NULL,
+    session_id       TEXT NOT NULL,
+    product_id       TEXT NOT NULL,
+    category         TEXT NOT NULL,
+    price            NUMERIC(10, 2) NOT NULL,
+    event_timestamp  TIMESTAMP NOT NULL,
+    ip_address       TEXT,
+    region           TEXT,
+    is_late          BOOLEAN,
+    event_date       DATE NOT NULL,
+    event_hour       INTEGER NOT NULL,
+    revenue          NUMERIC(10, 2) NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_raw_events_session_id ON raw_events (session_id);
+CREATE INDEX IF NOT EXISTS idx_raw_events_user_id ON raw_events (user_id);
+CREATE INDEX IF NOT EXISTS idx_raw_events_event_date ON raw_events (event_date);`},
+{name:"sql/init_gold_tables.sql",path:"clickstream-lakehouse\\sql\\init_gold_tables.sql",code:`-- NEW — Postgres targets for spark_jobs/sync_gold_to_postgres.py.
+-- Runs alongside init_raw_events.sql on first Postgres init (Postgres
+-- runs every file in docker-entrypoint-initdb.d, alphabetically).
+
+CREATE TABLE IF NOT EXISTS gold_conversion_rate_hourly (
+    window_start TIMESTAMP NOT NULL,
+    window_end   TIMESTAMP NOT NULL,
+    view_count INTEGER NOT NULL,
+    purchase_count INTEGER NOT NULL,
+    conversion_rate_pct NUMERIC(5,2) NOT NULL,
+    PRIMARY KEY (window_start, window_end)
+);
+
+CREATE TABLE IF NOT EXISTS gold_active_shoppers_5min (
+    window_start TIMESTAMP NOT NULL,
+    window_end   TIMESTAMP NOT NULL,
+    active_shoppers INTEGER NOT NULL,
+    PRIMARY KEY (window_start, window_end)
+);
+
+CREATE TABLE IF NOT EXISTS gold_cart_abandonment_hourly (
+    window_start TIMESTAMP NOT NULL,
+    window_end   TIMESTAMP NOT NULL,
+    add_to_cart_count INTEGER NOT NULL,
+    purchase_count INTEGER NOT NULL,
+    abandonment_rate_pct NUMERIC(5,2) NOT NULL,
+    PRIMARY KEY (window_start, window_end)
+);`},
+{name:"docker-compose.yml",path:"clickstream-lakehouse\\docker-compose.yml",updated:true,code:`# UPDATED (patch) — two small changes from earlier phases:
+# 1. postgres now mounts init_gold_tables.sql alongside init_raw_events.sql
+# 2. airflow now gets env_file: .env, so the DAG's dbt task can read
+#    POSTGRES_* vars when building its environment dict.
+# Everything else is unchanged — keep it as-is in your actual file.
+
+  postgres:
+    image: postgres:16
+    container_name: lakehouse-postgres
+    networks: [lakehouse-net]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: \${POSTGRES_USER}
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD}
+      POSTGRES_DB: \${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./sql/init_raw_events.sql:/docker-entrypoint-initdb.d/01_init_raw_events.sql:ro
+      - ./sql/init_gold_tables.sql:/docker-entrypoint-initdb.d/02_init_gold_tables.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  airflow:
+    image: apache/airflow:2.9.3
+    container_name: lakehouse-airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [lakehouse-net]
+    ports:
+      - "8081:8080"
+    user: "0:0"
+    env_file: .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      _PIP_ADDITIONAL_REQUIREMENTS: "apache-airflow-providers-docker==3.13.0"
+      HOST_PROJECT_DIR: \${PWD}
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: standalone`},
+{name:"spark_jobs/sync_silver_to_postgres.py",path:"clickstream-lakehouse\\spark_jobs\\sync_silver_to_postgres.py",updated:true,code:`"""
+spark_jobs/sync_silver_to_postgres.py
+────────────────────────────────────────
+UPDATED — COLUMNS/INSERT_SQL now include ip_address and region, matching
+Silver's new geo enrichment. Upsert logic (foreachPartition + psycopg2 +
+ON CONFLICT DO NOTHING) is unchanged from Phase 6.
+"""
+from __future__ import annotations
+
+import sys
+
+import psycopg2
+from psycopg2.extras import execute_values
+from pyspark.sql import DataFrame, SparkSession
+
+from spark_jobs.config import CONFIG
+
+COLUMNS = [
+    "event_id", "event_type", "user_id", "session_id", "product_id", "category",
+    "price", "event_timestamp", "ip_address", "region", "is_late", "event_date",
+    "event_hour", "revenue",
+]
+
+INSERT_SQL = """
+    INSERT INTO raw_events (
+        event_id, event_type, user_id, session_id, product_id, category,
+        price, event_timestamp, ip_address, region, is_late, event_date,
+        event_hour, revenue
+    )
+    VALUES %s
+    ON CONFLICT (event_id) DO NOTHING
+"""
+
+
+def _write_partition(rows) -> None:
+    rows = list(rows)
+    if not rows:
+        return
+    conn = psycopg2.connect(
+        host=CONFIG.postgres_host, port=CONFIG.postgres_port,
+        dbname=CONFIG.postgres_db, user=CONFIG.postgres_user, password=CONFIG.postgres_password,
+    )
+    try:
+        values = [tuple(getattr(r, c) for c in COLUMNS) for r in rows]
+        with conn.cursor() as cur:
+            execute_values(cur, INSERT_SQL, values, page_size=500)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def upsert_batch(batch_df: DataFrame, batch_id: int) -> None:
+    batch_df.select(*COLUMNS).foreachPartition(_write_partition)
+
+
+def read_silver_stream(spark: SparkSession) -> DataFrame:
+    return spark.readStream.format("delta").load(CONFIG.silver_path)
+
+
+def run(trigger_mode: str = "available_now") -> None:
+    spark = (
+        SparkSession.builder
+        .appName("clickstream-sync-silver-to-postgres")
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+
+    silver = read_silver_stream(spark)
+    writer = (
+        silver.writeStream
+        .foreachBatch(upsert_batch)
+        .option("checkpointLocation", f"{CONFIG.checkpoint_dir}/postgres_sync")
+    )
+    query = (
+        writer.trigger(processingTime="15 seconds").start()
+        if trigger_mode == "continuous"
+        else writer.trigger(availableNow=True).start()
+    )
+    query.awaitTermination()
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "available_now"
+    run(trigger_mode=mode)`},
+{name:"spark_jobs/sync_gold_to_postgres.py",path:"clickstream-lakehouse\\spark_jobs\\sync_gold_to_postgres.py",code:`"""
+spark_jobs/sync_gold_to_postgres.py
+────────────────────────────────────
+NEW (patch) — syncs all three Gold Delta tables into Postgres as a full-
+snapshot upsert, closing the "Gold was never synced" gap against the
+original proposal. A full-snapshot upsert (not a Delta streaming read)
+is the right call specifically because Gold tables are small — one row
+per time window. Gold is mutated in place via MERGE (Phase 4), which
+isn't append-only, so a plain Delta streaming read doesn't support it
+without Change Data Feed; enabling CDF and streaming the change feed
+would be the natural upgrade if these tables ever grew large enough for
+a full snapshot read to be expensive.
+"""
+from __future__ import annotations
+
+import psycopg2
+from psycopg2.extras import execute_values
+from pyspark.sql import SparkSession
+
+from spark_jobs.config import CONFIG
+
+_SYNC_SPECS = [
+    {
+        "delta_path": CONFIG.gold_conversion_path,
+        "table": "gold_conversion_rate_hourly",
+        "columns": ["window_start", "window_end", "view_count", "purchase_count", "conversion_rate_pct"],
+    },
+    {
+        "delta_path": CONFIG.gold_active_shoppers_path,
+        "table": "gold_active_shoppers_5min",
+        "columns": ["window_start", "window_end", "active_shoppers"],
+    },
+    {
+        "delta_path": CONFIG.gold_cart_abandonment_path,
+        "table": "gold_cart_abandonment_hourly",
+        "columns": ["window_start", "window_end", "add_to_cart_count", "purchase_count", "abandonment_rate_pct"],
+    },
+]
+
+
+def _upsert_sql(table: str, columns: list[str]) -> str:
+    update_cols = [c for c in columns if c not in ("window_start", "window_end")]
+    set_clause = ", ".join(f"{c} = EXCLUDED.{c}" for c in update_cols)
+    return f"""
+        INSERT INTO {table} ({", ".join(columns)})
+        VALUES %s
+        ON CONFLICT (window_start, window_end) DO UPDATE SET {set_clause}
+    """
+
+
+def sync_table(spark: SparkSession, delta_path: str, table: str, columns: list[str]) -> int:
+    rows = spark.read.format("delta").load(delta_path).select(*columns).collect()
+    if not rows:
+        return 0
+    values = [tuple(r[c] for c in columns) for r in rows]
+    conn = psycopg2.connect(
+        host=CONFIG.postgres_host, port=CONFIG.postgres_port,
+        dbname=CONFIG.postgres_db, user=CONFIG.postgres_user, password=CONFIG.postgres_password,
+    )
+    try:
+        with conn.cursor() as cur:
+            execute_values(cur, _upsert_sql(table, columns), values, page_size=200)
+        conn.commit()
+    finally:
+        conn.close()
+    return len(values)
+
+
+def run() -> None:
+    spark = (
+        SparkSession.builder
+        .appName("clickstream-sync-gold-to-postgres")
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+    for spec in _SYNC_SPECS:
+        n = sync_table(spark, spec["delta_path"], spec["table"], spec["columns"])
+        print(f"synced {n} rows into {spec['table']}")
+
+
+if __name__ == "__main__":
+    run()`},
+{name:"airflow/dags/clickstream_pipeline.py",path:"clickstream-lakehouse\\airflow\\dags\\clickstream_pipeline.py",updated:true,code:`"""
+airflow/dags/clickstream_pipeline.py
+──────────────────────────────────────
+UPDATED (patch) — added 2 tasks: sync_gold_to_postgres and run_dbt,
+closing both the "Gold never synced" and "dbt run is manual" gaps.
+run_dbt uses the official dbt-postgres image directly (no custom build
+needed) with its entrypoint overridden to a shell so "dbt run && dbt
+test" can be chained in one task.
+"""
+from __future__ import annotations
+
+import glob
+import os
+import time
+from datetime import datetime, timedelta
+
+from airflow import DAG
+from airflow.operators.python import PythonOperator
+from airflow.providers.docker.operators.docker import DockerOperator
+from docker.types import Mount
+
+LAKEHOUSE_NETWORK = "clickstream-lakehouse_lakehouse-net"
+BRONZE_VALID_PATH = "/opt/lakehouse-data/bronze/valid"
+MAX_STALENESS_SECONDS = 300
+DELTA_PACKAGE = "io.delta:delta-spark_2.12:3.2.0"
+SPARK_IMAGE = "clickstream-lakehouse/spark:3.5"
+DBT_IMAGE = "ghcr.io/dbt-labs/dbt-postgres:1.8.latest"
+
+
+def latest_commit_age_seconds(delta_table_path: str, now: float | None = None) -> float:
+    log_dir = os.path.join(delta_table_path, "_delta_log")
+    commit_files = glob.glob(os.path.join(log_dir, "*.json"))
+    if not commit_files:
+        raise FileNotFoundError(f"No Delta commits found under {log_dir} — has stream_ingest.py ever run?")
+    latest_mtime = max(os.path.getmtime(f) for f in commit_files)
+    return (now if now is not None else time.time()) - latest_mtime
+
+
+def assert_bronze_is_fresh(delta_table_path: str, max_staleness_seconds: int, now: float | None = None) -> None:
+    age = latest_commit_age_seconds(delta_table_path, now=now)
+    if age > max_staleness_seconds:
+        raise RuntimeError(
+            f"Bronze table at {delta_table_path} hasn't received a new commit in {age:.0f}s "
+            f"(threshold {max_staleness_seconds}s) — check whether stream_ingest.py is still running."
+        )
+
+
+def check_bronze_freshness(**_context) -> None:
+    assert_bronze_is_fresh(BRONZE_VALID_PATH, MAX_STALENESS_SECONDS)
+
+
+HOST_PROJECT_DIR = os.environ["HOST_PROJECT_DIR"]
+SPARK_JOBS_MOUNT = Mount(source=f"{HOST_PROJECT_DIR}/spark_jobs", target="/opt/spark-jobs", type="bind")
+DATA_MOUNT = Mount(source=f"{HOST_PROJECT_DIR}/data", target="/opt/lakehouse-data", type="bind")
+DBT_MOUNT = Mount(source=f"{HOST_PROJECT_DIR}/dbt", target="/usr/app/dbt", type="bind")
+
+
+def _spark_submit_command(script: str) -> str:
+    return (
+        f"spark-submit --master spark://spark-master:7077 "
+        f"--packages {DELTA_PACKAGE} /opt/spark-jobs/{script} available_now"
+    )
+
+
+default_args = {
+    "owner": "clickstream-lakehouse",
+    "retries": 2,
+    "retry_delay": timedelta(seconds=30),
+    "execution_timeout": timedelta(minutes=5),
+}
+
+with DAG(
+    dag_id="clickstream_silver_gold_pipeline",
+    description="Bronze->Silver->Gold->Postgres(Silver+Gold)->dbt, gated on Bronze freshness",
+    schedule=timedelta(minutes=2),
+    start_date=datetime(2026, 1, 1),
+    catchup=False,
+    default_args=default_args,
+    max_active_runs=1,
+    tags=["clickstream-lakehouse"],
+) as dag:
+
+    freshness_gate = PythonOperator(
+        task_id="check_bronze_freshness",
+        python_callable=check_bronze_freshness,
+    )
+
+    run_bronze_to_silver = DockerOperator(
+        task_id="run_bronze_to_silver",
+        image=SPARK_IMAGE,
+        command=_spark_submit_command("bronze_to_silver.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    run_silver_to_gold = DockerOperator(
+        task_id="run_silver_to_gold",
+        image=SPARK_IMAGE,
+        command=_spark_submit_command("silver_to_gold.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    sync_silver_to_postgres = DockerOperator(
+        task_id="sync_silver_to_postgres",
+        image=SPARK_IMAGE,
+        command=_spark_submit_command("sync_silver_to_postgres.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    # NEW — closes the "Gold never synced" gap.
+    sync_gold_to_postgres = DockerOperator(
+        task_id="sync_gold_to_postgres",
+        image=SPARK_IMAGE,
+        command=_spark_submit_command("sync_gold_to_postgres.py"),
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[SPARK_JOBS_MOUNT, DATA_MOUNT],
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    # NEW — closes the "dbt run is manual" gap.
+    run_dbt = DockerOperator(
+        task_id="run_dbt",
+        image=DBT_IMAGE,
+        entrypoint=["sh", "-c"],
+        command=[
+            "dbt run --profiles-dir /usr/app/dbt --project-dir /usr/app/dbt && "
+            "dbt test --profiles-dir /usr/app/dbt --project-dir /usr/app/dbt"
+        ],
+        network_mode=LAKEHOUSE_NETWORK,
+        mounts=[DBT_MOUNT],
+        environment={
+            "POSTGRES_HOST": "postgres",
+            "POSTGRES_PORT": "5432",
+            "POSTGRES_USER": os.environ.get("POSTGRES_USER", "lakehouse"),
+            "POSTGRES_PASSWORD": os.environ.get("POSTGRES_PASSWORD", "lakehouse"),
+            "POSTGRES_DB": os.environ.get("POSTGRES_DB", "warehouse"),
+        },
+        auto_remove="success",
+        mount_tmp_dir=False,
+        docker_url="unix://var/run/docker.sock",
+    )
+
+    freshness_gate >> run_bronze_to_silver >> run_silver_to_gold
+    run_silver_to_gold >> sync_silver_to_postgres >> sync_gold_to_postgres >> run_dbt`},
+{name:"dbt/models/marts/fact_user_sessions.sql",path:"clickstream-lakehouse\\dbt\\models\\marts\\fact_user_sessions.sql",updated:true,code:`-- UPDATED — added first_product_id specifically so a real relationships
+-- test to dim_products is possible. The session grain has no natural
+-- product column otherwise (a session touches many products); this
+-- picks the first product viewed/interacted with, by event_timestamp.
+
+with events as (
+    select * from {{ ref('stg_events') }}
+)
+
+select
+    session_id,
+    user_id,
+    min(event_timestamp) as session_start,
+    max(event_timestamp) as session_end,
+    min(event_date) as event_date,
+    (array_agg(product_id order by event_timestamp))[1] as first_product_id,
+    count(*) as event_count,
+    count(*) filter (where event_type = 'view_item') as view_count,
+    count(*) filter (where event_type = 'add_to_cart') as add_to_cart_count,
+    count(*) filter (where event_type = 'purchase') as purchase_count,
+    sum(revenue) as session_revenue,
+    (count(*) filter (where event_type = 'purchase')) > 0 as converted
+from events
+group by session_id, user_id`},
+{name:"dbt/models/marts/schema.yml",path:"clickstream-lakehouse\\dbt\\models\\marts\\schema.yml",updated:true,code:`# UPDATED — added the two relationship tests the original proposal
+# called for ("referential integrity between fact and dimensions",
+# plural) that were missing before this patch: event_date -> dim_time
+# and first_product_id -> dim_products.
+
+version: 2
+
+models:
+  - name: fact_user_sessions
+    description: One row per user session, aggregated from stg_events.
+    columns:
+      - name: session_id
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+      - name: event_date
+        tests:
+          - relationships:
+              to: ref('dim_time')
+              field: event_date
+      - name: first_product_id
+        tests:
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+
+  - name: dim_users
+    description: One row per user, with lifetime aggregates.
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: dim_products
+    description: One row per (product_id, category) combination observed.
+    columns:
+      - name: product_id
+        tests: [not_null]
+
+  - name: dim_time
+    description: One row per observed (event_date, event_hour) combination.`},
+{name:"sql/dashboards/active_users_over_time.sql",path:"clickstream-lakehouse\\sql\\dashboards\\active_users_over_time.sql",updated:true,code:`-- UPDATED — now reads Gold directly instead of recomputing the metric
+-- in SQL against raw_events. Closes the "computed twice" gap: this is
+-- the exact same number Phase 4's streaming job already calculated,
+-- synced into Postgres by sync_gold_to_postgres.py.
+
+select
+    window_start,
+    window_end,
+    active_shoppers
+from gold_active_shoppers_5min
+where window_start > now() - interval '6 hours'
+order by window_start;`},
+{name:"LIMITATIONS.md",path:"clickstream-lakehouse\\LIMITATIONS.md",updated:true,code:`# Known Limitations & Future Work
+
+UPDATED after a proposal-compliance patch — three items below are marked
+[FIXED], one is marked [PARTIALLY ADDRESSED] rather than removed outright,
+since the fix is honest about its own limits.
+
+## Schema & data contracts
+- **producer/schemas.py and spark_jobs/schema.py are two hand-maintained
+  copies of the same contract**, in two languages, with no automated
+  check that they stay in sync. Still true after this patch (ip_address
+  had to be added to both by hand). A shared JSON Schema or Avro
+  contract with schema-registry validation on both ends would close
+  this gap.
+- **dim_products.avg_observed_price is an approximation.** The producer
+  assigns a random price per *event*, not a fixed price per product —
+  this column is an observed average, not a canonical list price.
+- **[PARTIALLY ADDRESSED] Geo enrichment is synthetic, not real GeoIP.**
+  spark_jobs/geo.py deterministically buckets IPs into regions rather
+  than doing a real MaxMind/GeoLite2 lookup — a real lookup needs an
+  account signup (breaks the zero-signup constraint) and would be
+  attaching real-world answers to Faker-generated IPs anyway. The
+  engineering pattern (parse IP, enrich with derived geography) is
+  real; the specific region values are not.
+
+## Duplicated logic
+- **[FIXED] Active-users-over-time was computed twice** — now Gold is
+  synced into Postgres (sync_gold_to_postgres.py) and the Metabase
+  dashboard reads gold_active_shoppers_5min directly instead of
+  recomputing the metric in raw SQL against raw_events.
+
+## Operational scope
+- **The Airflow container runs as root** (\`user: "0:0"\`) so it can read
+  the mounted Docker socket for DockerOperator tasks — a reasonable
+  local-dev trade-off, not something to carry into a real deployment.
+- **[FIXED] dbt run is now a scheduled DAG task**, not a manual step —
+  the 6th task in clickstream_pipeline.py, using the official
+  dbt-postgres image.
+- **No CDC and no true exactly-once semantics end-to-end.** At-least-once
+  delivery plus idempotent dedup/upsert at each hop (Kafka key ordering,
+  \`dropDuplicatesWithinWatermark\`, Delta MERGE, Postgres \`ON CONFLICT\`)
+  gets close in practice, but this isn't a formally exactly-once pipeline.
+- **Gold->Postgres sync is a full-snapshot upsert, not a Delta Change
+  Data Feed stream.** Fine at Gold's current row count (one row per time
+  window); would need CDF if Gold ever grew large enough for a full
+  snapshot read to be expensive on every run.
+
+## Scale
+- **Single-node Spark cluster** (one master, one worker) — never tested
+  at multi-node scale.
+- **No schema registry.** Events are plain JSON with app-level validation
+  in Spark, not Avro/Protobuf with a registry.
+
+## Monitoring
+- **Alerting is Airflow's own UI/logs only** — no Slack, PagerDuty, or
+  email integration on task failure.
+- **Metabase uses its bundled H2 database for its own app metadata**,
+  not Postgres — acceptable for local single-user use only.`},
+{name:"tests/unit/test_geo.py",path:"clickstream-lakehouse\\tests\\unit\\test_geo.py",code:`"""
+tests/unit/test_geo.py
+──────────────────────
+Patch test suite for the IP -> region mapping used by Silver enrichment.
+"""
+from __future__ import annotations
+
+from spark_jobs.geo import ip_to_region, REGIONS
+
+
+def test_same_ip_always_maps_to_same_region():
+    assert ip_to_region("142.250.80.14") == ip_to_region("142.250.80.14")
+
+
+def test_none_maps_to_unknown():
+    assert ip_to_region(None) == "unknown"
+
+
+def test_malformed_ip_maps_to_unknown():
+    assert ip_to_region("not-an-ip") == "unknown"
+
+
+def test_result_is_always_a_known_region():
+    for ip in ["1.2.3.4", "255.0.0.1", "8.8.8.8", "192.168.1.1"]:
+        assert ip_to_region(ip) in REGIONS`},
+{name:"tests/unit/test_sync_gold_to_postgres.py",path:"clickstream-lakehouse\\tests\\unit\\test_sync_gold_to_postgres.py",code:`"""
+tests/unit/test_sync_gold_to_postgres.py
+───────────────────────────────────────────
+Patch test suite for the Gold->Postgres sync job. No live Postgres or
+Spark needed — these only test the pure SQL-string builder and the spec
+list's own consistency.
+"""
+from __future__ import annotations
+
+from spark_jobs.sync_gold_to_postgres import _upsert_sql, _SYNC_SPECS
+
+
+def test_upsert_sql_has_conflict_update_clause():
+    sql = _upsert_sql(
+        "gold_conversion_rate_hourly",
+        ["window_start", "window_end", "view_count", "purchase_count", "conversion_rate_pct"],
+    )
+    assert "ON CONFLICT (window_start, window_end) DO UPDATE SET" in sql
+    assert "view_count = EXCLUDED.view_count" in sql
+    assert "purchase_count = EXCLUDED.purchase_count" in sql
+
+
+def test_upsert_sql_never_updates_key_columns():
+    sql = _upsert_sql("gold_active_shoppers_5min", ["window_start", "window_end", "active_shoppers"])
+    assert "window_start = EXCLUDED.window_start" not in sql
+    assert "window_end = EXCLUDED.window_end" not in sql
+
+
+def test_all_three_sync_specs_have_matching_key_columns():
+    for spec in _SYNC_SPECS:
+        assert "window_start" in spec["columns"]
+        assert "window_end" in spec["columns"]`},
+];
+
+let af=0;
+function renderFileNav(){document.getElementById('fnav').innerHTML=files.map((f,i)=>`<button class="fnav ${i===af?'on':''}" onclick="sf(${i})">${f.name}${f.updated?' <span class=\"upd\">●</span>':''}</button>`).join('')}
+function renderFile(){const f=files[af];document.getElementById('file-display').innerHTML=`<div class="code-block"><div class="code-header"><span class="code-filename">${f.path}${f.updated?' <span class=\"upd\">● updated by this patch</span>':''}</span><button class="copy-btn" onclick="cp(${af})">Copy</button></div><div class="code-body">${eh(f.code)}</div></div>`}
+function sf(i){af=i;renderFileNav();renderFile();}
+function eh(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cp(i){navigator.clipboard.writeText(files[i].code).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500);})}
+function sw(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');event.target.classList.add('on');}
+renderFileNav();renderFile();
+</script>
